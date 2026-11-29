@@ -1,6 +1,6 @@
 {
  "app": "ensayo-en-bucle",
- "published": "2026-11-29T12:05:16.438Z",
+ "published": "2026-11-29T13:00:04.586Z",
  "drummers": [
   {
    "id": "n4u5pzcx",
@@ -15,77 +15,17 @@
  ],
  "songs": [
   {
-   "id": "3q0b3wmq",
-   "videoId": "0_3Pla56rEY",
-   "title": "For Reasons Unknown   The Killers   JYDT   Grade 3",
-   "drummer": "n4u5pzcx",
-   "updated": 1795896610900,
-   "saved": false,
-   "lastUsed": 1795896610900,
-   "fragments": []
-  },
-  {
-   "id": "zpn5gwq2",
-   "videoId": "f8k_gfj8UyI",
-   "title": "Starlight   Muse 🥁 Grade 2 Beginner Version",
-   "drummer": "n4u5pzcx",
-   "updated": 1795544898694,
-   "saved": false,
-   "lastUsed": 1795544898695,
-   "fragments": []
-  },
-  {
-   "id": "txcd6gir",
-   "videoId": "vfVUlF2085g",
-   "title": "How to Play 🥁   Black Hole Sun   Soundgarden",
-   "drummer": "n4u5pzcx",
-   "updated": 1795544242137,
-   "saved": false,
-   "lastUsed": 1795544242140,
-   "fragments": []
-  },
-  {
-   "id": "vf4peuj9",
-   "videoId": "0B6P-5OfsBM",
-   "title": "🥁 Black Hole Sun - Soundgarden - Drums Playthrough",
-   "drummer": "n4u5pzcx",
-   "updated": 1795544213451,
-   "saved": false,
-   "lastUsed": 1795544213455,
-   "fragments": []
-  },
-  {
-   "id": "q54tueg8",
-   "videoId": "5YtXSa8EohU",
-   "title": "🥁 How To Play - Teenagers   My Chemical Romance   JYDT   Grade 4",
+   "id": "hbkfv1wo",
+   "videoId": "g5w1TB3CaZk",
+   "title": "The Cranberries - Zombie Drum Cover, Drum Karaoke, Sheet music, Lessons, Tutorial",
    "drummer": "9ar14mgy",
-   "updated": 1795541989443,
+   "updated": 1795618393737,
    "saved": false,
-   "lastUsed": 1795541989445,
+   "lastUsed": 1795618393739,
    "fragments": []
   },
   {
-   "id": "il1dtil3",
-   "videoId": "jbHteJ1tbsM",
-   "title": "Never Gonna Give You Up   Rick Astley 🥁 Grade 1 Beginner Version",
-   "drummer": "9ar14mgy",
-   "updated": 1794240569700,
-   "saved": false,
-   "lastUsed": 1795457925076,
-   "fragments": []
-  },
-  {
-   "id": "jtg6p3un",
-   "videoId": "5YtXSa8EohU",
-   "title": "🥁Teenagers   My Chemical Romance   JYDT   Grade 4",
-   "drummer": "n4u5pzcx",
-   "updated": 1793956988594,
-   "saved": false,
-   "lastUsed": 1795544842274,
-   "fragments": []
-  },
-  {
-   "id": "8r94uud9",
+   "id": "uttk96uy",
    "videoId": "FI4tahavfsg",
    "title": "All These Things That I've Done - The Killers (Grade 5)",
    "drummer": "n4u5pzcx",
@@ -115,30 +55,17 @@
    ]
   },
   {
-   "id": "jv4pfnua",
-   "videoId": "0_3Pla56rEY",
-   "title": "For Reasons Unknown   The Killers   JYDT   Grade 3",
-   "drummer": "9ar14mgy",
-   "updated": 1793874256480,
-   "fragments": [
-    {
-     "id": "9ivbyxb6",
-     "name": "Compases #1",
-     "start": 58,
-     "end": 67.8,
-     "updated": 1794220779554
-    },
-    {
-     "id": "iyrnaxaf",
-     "name": "Compases #2",
-     "start": 81,
-     "end": 124.1,
-     "updated": 1794220779554
-    }
-   ]
+   "id": "rp4lep1y",
+   "videoId": "J49XSwU404Q",
+   "title": "Can't Get Enough Trinity Grade 4 Drums",
+   "drummer": "n4u5pzcx",
+   "updated": 1795446060472,
+   "saved": false,
+   "lastUsed": 1795446060473,
+   "fragments": []
   },
   {
-   "id": "33fkaqy0",
+   "id": "c4s289u1",
    "videoId": "0sZnzSgTaG4",
    "title": "When You Were Young - The Killers",
    "drummer": "n4u5pzcx",
@@ -175,25 +102,7 @@
    ]
   },
   {
-   "id": "3onryh4d",
-   "videoId": "WYQYvnrMvDg",
-   "title": "Jerk It Out - The Ceasars (Grade 3)",
-   "drummer": "9ar14mgy",
-   "updated": 1793897518636,
-   "fragments": []
-  },
-  {
-   "id": "ryquoo26",
-   "videoId": "SmrZpiJ_gHo",
-   "title": "🥁 Zombie - The Cranberries - Drums Playthrough",
-   "drummer": "n4u5pzcx",
-   "updated": 1794209829324,
-   "saved": false,
-   "lastUsed": 1794335262362,
-   "fragments": []
-  },
-  {
-   "id": "0c21tjev",
+   "id": "pabd659r",
    "videoId": "ZIWRDI0eSpA",
    "title": "How to Play 🥁   Today   Smashing Pumpkins",
    "drummer": "n4u5pzcx",
@@ -203,31 +112,122 @@
    "fragments": []
   },
   {
-   "id": "ktnux5s6",
-   "videoId": "J49XSwU404Q",
-   "title": "Can't Get Enough Trinity Grade 4 Drums",
+   "id": "qrixsivv",
+   "videoId": "5YtXSa8EohU",
+   "title": "🥁Teenagers   My Chemical Romance   JYDT   Grade 4",
    "drummer": "n4u5pzcx",
-   "updated": 1795446060472,
+   "updated": 1793956988594,
    "saved": false,
-   "lastUsed": 1795446060473,
+   "lastUsed": 1795544842274,
    "fragments": []
   },
   {
-   "id": "6xwhxqrz",
-   "videoId": "g5w1TB3CaZk",
-   "title": "The Cranberries - Zombie Drum Cover, Drum Karaoke, Sheet music, Lessons, Tutorial",
-   "drummer": "9ar14mgy",
-   "updated": 1795618393737,
-   "saved": false,
-   "lastUsed": 1795618393739,
-   "fragments": []
-  },
-  {
-   "id": "c6ymw2mp",
+   "id": "on6trauj",
    "videoId": "0LQ77YdkQek",
    "title": "Wolfmother - Joker And The Thief Drum Cover, Drum Karaoke, Sheet Music, Lessons, Tutorial",
    "drummer": "n4u5pzcx",
    "updated": 1795616380440,
+   "fragments": []
+  },
+  {
+   "id": "70in0kne",
+   "videoId": "0_3Pla56rEY",
+   "title": "For Reasons Unknown   The Killers   JYDT   Grade 3",
+   "drummer": "9ar14mgy",
+   "updated": 1793874256480,
+   "fragments": [
+    {
+     "id": "9ivbyxb6",
+     "name": "Compases #1",
+     "start": 58,
+     "end": 67.8,
+     "updated": 1794220779554
+    },
+    {
+     "id": "iyrnaxaf",
+     "name": "Compases #2",
+     "start": 81,
+     "end": 124.1,
+     "updated": 1794220779554
+    }
+   ]
+  },
+  {
+   "id": "mjsnixpf",
+   "videoId": "WYQYvnrMvDg",
+   "title": "Jerk It Out - The Ceasars (Grade 3)",
+   "drummer": "9ar14mgy",
+   "updated": 1793897518636,
+   "fragments": []
+  },
+  {
+   "id": "6u0p5r3y",
+   "videoId": "SmrZpiJ_gHo",
+   "title": "🥁 Zombie - The Cranberries - Drums Playthrough",
+   "drummer": "n4u5pzcx",
+   "updated": 1794209829324,
+   "saved": false,
+   "lastUsed": 1794335262362,
+   "fragments": []
+  },
+  {
+   "id": "3wch81kf",
+   "videoId": "jbHteJ1tbsM",
+   "title": "Never Gonna Give You Up   Rick Astley 🥁 Grade 1 Beginner Version",
+   "drummer": "9ar14mgy",
+   "updated": 1794240569700,
+   "saved": false,
+   "lastUsed": 1795457925076,
+   "fragments": []
+  },
+  {
+   "id": "dthxzov7",
+   "videoId": "0_3Pla56rEY",
+   "title": "For Reasons Unknown   The Killers   JYDT   Grade 3",
+   "drummer": "n4u5pzcx",
+   "updated": 1795896610900,
+   "saved": false,
+   "lastUsed": 1795896610900,
+   "fragments": []
+  },
+  {
+   "id": "i76gzs0y",
+   "videoId": "f8k_gfj8UyI",
+   "title": "Starlight   Muse 🥁 Grade 2 Beginner Version",
+   "drummer": "n4u5pzcx",
+   "updated": 1795544898694,
+   "saved": false,
+   "lastUsed": 1795544898695,
+   "fragments": []
+  },
+  {
+   "id": "7fqbb367",
+   "videoId": "vfVUlF2085g",
+   "title": "How to Play 🥁   Black Hole Sun   Soundgarden",
+   "drummer": "n4u5pzcx",
+   "updated": 1795544242137,
+   "saved": false,
+   "lastUsed": 1795544242140,
+   "fragments": []
+  },
+  {
+   "id": "74vrhj6s",
+   "videoId": "0B6P-5OfsBM",
+   "title": "🥁 Black Hole Sun - Soundgarden - Drums Playthrough",
+   "drummer": "n4u5pzcx",
+   "updated": 1795544213451,
+   "saved": false,
+   "lastUsed": 1795544213455,
+   "fragments": []
+  },
+  {
+   "id": "3nt2v5am",
+   "videoId": "5YtXSa8EohU",
+   "title": "🥁 How To Play - Teenagers   My Chemical Romance   JYDT   Grade 4",
+   "drummer": "9ar14mgy",
+   "updated": 1795541989443,
+   "saved": false,
+   "lastUsed": 1795541989445,
    "fragments": []
   }
  ],
@@ -297,7 +297,6 @@
    "n4u5pzcx:all-these-things": 1795951711169
   },
   "hist": {
-   "9ar14mgy:jerk-it-out": {},
    "9ar14mgy:for-reasons-unknown": {
     "all": [
      {
@@ -337,15 +336,17 @@
       }
      }
     ]
-   }
+   },
+   "9ar14mgy:jerk-it-out": {},
+   "n4u5pzcx:all-these-things": {}
   },
   "order2": [
    "for-reasons-unknown",
    "jerk-it-out",
-   "when-you-were-young",
    "all-these-things",
-   "biblia-6",
+   "when-you-were-young",
    "joker-and-the-thief",
+   "biblia-6",
    "biblia-5",
    "ritmo-reto-grade-8",
    "biblia-3",
@@ -358,14 +359,11 @@
   "whoT": {},
   "deleted": {},
   "bpm": {
-   "ritmo-reto-grade-8": 70,
-   "biblia-3": 65,
-   "biblia-5": 60,
-   "biblia-6": 40
+   "biblia-5": 60
   },
   "bpmT": {},
   "rate": {
-   "for-reasons-unknown": 1,
+   "joker-and-the-thief": 1,
    "all-these-things": 1
   },
   "rateT": {},
