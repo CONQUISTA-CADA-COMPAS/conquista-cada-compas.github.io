@@ -280,7 +280,7 @@ main.wide > aside { display: none; }
 .readycancel { background: none; border: 1.5px solid rgba(255,255,255,.5); color: #fff; border-radius: 8px; padding: 6px 16px; font-weight: 700; font-size: 14px; }
 .countin .donemsg { font-size: clamp(30px, 4.5vw, 54px); text-align: center; padding: 0 16px; color: #ff0b5e; }
 .countin .doneacc { display: block; font-size: .62em; margin-top: 6px; }
-.countin .donepieces { display: block; font-size: .36em; margin-top: 8px; font-weight: 700; }
+.countin .donepieces { display: block; font-size: .36em; margin-top: 8px; font-weight: 700; white-space: pre-line; line-height: 1.5; }
 .countin small { display: block; font-size: 22px; font-family: var(--body); font-weight: 700; text-align: center; margin-top: 8px; color: #ff0b5e; }
 
 /* Línea de tiempo */
@@ -603,6 +603,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 /* Partitura con la canción sonando: velocidad en «×» como las canciones; sin metrónomo (manda la música) */
 .scoreview.vidmode #scBpmGrp, .scoreview.vidmode .vid-hide { display: none; }
 .sc-rate { padding: 4px 8px; font: 700 14px var(--mono); border-radius: 8px; }
+#scTol, #scBrep { font: 600 13px var(--body); padding: 3px 4px; margin-left: -4px; }
 #scSrc { font: 700 13px var(--body); }
 .countin .syncmsg { font-size: clamp(22px, 3vw, 40px); text-align: center; padding: 0 16px; }
 .btn.syncbtn, .btn.syncbtn:hover { background: var(--done); border-color: var(--done); color: #fff; }
@@ -644,6 +645,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .hs-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 8px; border-radius: 6px; background: #f3f6f8; }
 .hs-row b { color: #00a57a; }
 .hs-row .hs-sep { color: #9aa7b3; margin: 0 6px; }
+.hs-row .hs-lvl { font-weight: 700; color: #00a57a; }
 .hs-row .hs-date { color: #5a6876; }
 .hs-pages { display: flex; gap: 14px; align-items: center; margin-top: 2px; color: #5a6876; font-size: 12px; }
 .hs-pages button { border: none; background: none; padding: 0; font-size: 12px; color: #5a6876; text-decoration: underline; cursor: pointer; }
@@ -808,6 +810,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
             <label class="sc-check vid-hide"><input type="checkbox" id="scSub"> Subdivisión</label>
             <label class="sc-check"><input type="checkbox" id="scColors"> Colores</label>
             <label class="sc-check" id="scMidiLbl" title="Con la batería electrónica conectada por USB, la app comprueba cada golpe"><input type="checkbox" id="scMidi"> Nota con mi batería</label>
+            <select id="scTol" class="sc-rate" aria-label="Exigencia de la nota" title="Exigencia: cuánto puede separarse cada golpe de su sitio para contar como bueno"><option value="normal">Normal</option><option value="alta">Exigente</option><option value="max">Muy exigente</option></select>
           </div>
         </div>
         <div class="sv-lines" id="svLines" hidden>
@@ -1802,7 +1805,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function showDone(acc) {
     const c = $("countin"); c.hidden = false;
     c.innerHTML = `<div class="donemsg">¡Ensayo completado!${acc ? `<b class="doneacc"></b><span class="donepieces"></span>` : ""}<small>Pulsa «Empezar ensayo» para repetirlo</small></div>`;
-    if (acc) { c.querySelector(".doneacc").textContent = acc[0]; c.querySelector(".donepieces").textContent = acc[1]; }
+    if (acc) { c.querySelector(".doneacc").textContent = acc[0]; c.querySelector(".donepieces").textContent = acc.slice(1).join("\n"); }
     clearTimeout(doneTimer); doneTimer = setTimeout(hideDone, acc ? 12000 : 6000);
   }
   function hideDone() { clearTimeout(doneTimer); if ($("countin").querySelector(".donemsg")) $("countin").hidden = true; }
@@ -3182,7 +3185,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   let scStore = {};
   try { scStore = JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) {}
   scStore.sel = scStore.sel || {}; scStore.bpm = scStore.bpm || {};
-  const scOpt = Object.assign({ drums: true, click: true, sub: true, colors: false, vdrums: false, midi: false }, scStore.opt || {});
+  const scOpt = Object.assign({ drums: true, click: true, sub: true, colors: false, vdrums: false, midi: false, tol: "normal" }, scStore.opt || {});
   scStore.rate = scStore.rate || {}; scStore.src = scStore.src || {}; scStore.blocked = scStore.blocked || {};
   const isVid = (s) => !!(s && s.video);
   function scSave() { scStore.opt = scOpt; try { localStorage.setItem(SCORE_KEY, JSON.stringify(scStore)); } catch (e) {} }
@@ -3691,8 +3694,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (e.acc == null) return { html: `${what}Ensayo completado, sin la batería conectada (sin nota)<span class="hs-sep">|</span><span class="hs-date"></span>`, date, text: `${what}Ensayo completado, sin la batería conectada | ${date}` };
     const lag = Math.abs(e.off || 0) >= 0.02 ? ` · golpes ${fmtSec(e.off)} s ${e.off > 0 ? "tarde" : "pronto"}` : "";
     const pieces = Object.entries(e.by || {}).map(([k, v]) => `${k} ${v} %`).join(" · ");
-    const head = `${what}Acierto ${e.acc} % (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}`;
-    return { html: `${what}<b>Acierto ${e.acc} %</b> (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}${pieces ? `<span class="hs-sep">|</span>${pieces}` : ""}<span class="hs-sep">|</span><span class="hs-date"></span>`,
+    // exigencia elegida (los ensayos de antes eran todos «Normal») y % de golpes perfectos
+    const lvl = { normal: "Normal", alta: "Exigente", max: "Muy exigente" }[e.tol || "normal"], perf = e.perf != null ? ` · perfectos ${e.perf} %` : "";
+    const head = `${what}${lvl} · Acierto ${e.acc} %${perf} (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}`;
+    return { html: `${what}<span class="hs-lvl">${lvl}</span> · <b>Acierto ${e.acc} %</b>${perf} (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}${pieces ? `<span class="hs-sep">|</span>${pieces}` : ""}<span class="hs-sep">|</span><span class="hs-date"></span>`,
       date, text: `${head}${pieces ? " | " + pieces : ""} | ${date}` };
   }
   function scHistBlock(key, name, list, sub) {
@@ -4042,7 +4047,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const EX_CLS = { B: "k", S: "s", G: "s", XS: "s", hh: "h", hho: "h", cr: "c", rd: "r", T1: "t1", T2: "t2", T3: "t3" };
   const MIDI_CLS = { 35: "k", 36: "k", 37: "s", 38: "s", 40: "s", 22: "h", 26: "h", 42: "h", 46: "h", 49: "c", 55: "c", 57: "c", 52: "c",
     51: "r", 59: "r", 53: "r", 48: "t1", 50: "t1", 45: "t2", 47: "t2", 43: "t3", 58: "t3", 41: "t3", 39: "t3" };
-  const EX_WIN = 0.15, EX_NEAR = 0.25;
+  const EX_NEAR = 0.25, EX_PERFECT = 0.04;
+  // Exigencia: margen (s) para que un golpe cuente como bueno; «perfecto» = a menos de 0,04 s
+  const EX_TOL = { normal: 0.15, alta: 0.07, max: 0.04 };
+  const exTolW = () => EX_TOL[scOpt.tol] || EX_TOL.normal;
   function examStart(r) {
     r.ex = null; $("svAcc").hidden = true;
     if (!scOpt.midi || !midiAccess || !midiAccess.inputs.size) return;   // sin batería enchufada no hay nota
@@ -4057,7 +4065,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     midiListeners.add(r.ex.fn);
     $("svAcc").hidden = false; examShow(r);
   }
-  const exWin = (r, e) => Math.min(EX_WIN / r.exS, 0.5 * Math.min(e.gp, e.gn));   // en tiempos; nunca llega a la nota vecina
+  const exWin = (r, e) => Math.min(exTolW() / r.exS, 0.5 * Math.min(e.gp, e.gn));   // en tiempos; nunca llega a la nota vecina
   // Debajo de cada golpe (una columna, aunque suenen varias piezas a la vez): ✓ verde si todo se ha tocado bien,
   // × magenta si falla alguna. La nota acertada además se queda con un halo verde.
   function exMark(x, e, ok) {
@@ -4104,11 +4112,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (T < -0.5 || T > r.total + 0.5) return;   // durante la cuenta atrás no cuenta
     let best = null, bd = 1e9;
     for (let i = x.next; i < x.ev.length; i++) {
-      const e = x.ev[i]; if (e.t > T + EX_WIN / r.exS) break;
+      const e = x.ev[i]; if (e.t > T + exTolW() / r.exS) break;
       const d = Math.abs(e.t - T);
       if (e.st === 0 && e.c === c && d <= exWin(r, e) && d < bd) { best = e; bd = d; }
     }
-    if (best) { best.st = 1; x.good++; exPiece(x, best.c, true); exMark(x, best, true); }
+    if (best) { best.st = 1; x.good++; if (bd * r.exS <= EX_PERFECT) x.perf = (x.perf || 0) + 1; exPiece(x, best.c, true); exMark(x, best, true); }
     else {
       // un golpe algo desplazado de una nota de esa pieza ya cuenta como fallo de esa nota: no se castiga dos veces
       // tampoco cuenta un golpe en un compás que no puntúa (cuenta, redoble)
@@ -4140,7 +4148,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const n = x.good + x.miss + x.extra; if (!n) return null;
     const ms = Math.round(x.off * 100) / 100, lag = Math.abs(ms) >= 0.02 ? ` · tus golpes llegaban ${String(Math.abs(ms)).replace(".", ",")} s ${ms > 0 ? "tarde" : "pronto"} (ya está corregido)` : "";
     const pieces = Object.keys(EX_NAME).filter((c) => x.by[c]).map((c) => `${EX_NAME[c]} ${Math.round((100 * x.by[c][0]) / (x.by[c][0] + x.by[c][1]))} %`).join(" · ");
-    return [`Acierto: ${Math.round((100 * x.good) / n)} % · ${x.good} de ${x.good + x.miss} notas` + (x.extra ? ` · ${x.extra} ${x.extra === 1 ? "golpe" : "golpes"} de más` : ""), pieces + lag];
+    const pc = (v) => Math.round((100 * v) / n), pf = x.perf || 0;
+    const lvl = { alta: " · exigente", max: " · muy exigente" }[scOpt.tol] || "";
+    return [`Acierto: ${pc(x.good)} % · ${x.good} de ${x.good + x.miss} notas` + (x.extra ? ` · ${x.extra} ${x.extra === 1 ? "golpe" : "golpes"} de más` : "") + lvl,
+      `Perfectos ${pc(pf)} % · Buenos ${pc(x.good - pf)} % · Fallos ${pc(x.miss + x.extra)} %`, pieces + lag];
   }
   // Historial de ensayos: cada vez que sale «¡Ensayo completado!» se apunta lo mismo en texto (por baterista y partitura)
   scStore.hist = scStore.hist || {};
@@ -4157,6 +4168,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (x && x.good + x.miss + x.extra) {
       const n = x.good + x.miss + x.extra;
       e.acc = Math.round((100 * x.good) / n); e.good = x.good; e.notes = x.good + x.miss; e.extra = x.extra;
+      e.perf = Math.round((100 * (x.perf || 0)) / n); e.tol = scOpt.tol || "normal";   // % de golpes perfectos (< 0,04 s) y exigencia elegida
       if ((x.errs || []).length >= 8) e.off = Math.round(x.off * 100) / 100;   // el retraso solo es fiable con 8 golpes medidos o más
       e.by = {}; Object.keys(EX_NAME).filter((c) => x.by[c]).forEach((c) => { e.by[EX_NAME[c]] = Math.round((100 * x.by[c][0]) / (x.by[c][0] + x.by[c][1])); });
     }
@@ -4439,10 +4451,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   };
   // Opciones
   // Nota con la batería electrónica: al marcarla se conecta (Chrome pide permiso la primera vez)
-  if (!navigator.requestMIDIAccess) { $("scMidiLbl").hidden = true; scOpt.midi = false; }
+  if (!navigator.requestMIDIAccess) { $("scMidiLbl").hidden = true; $("scTol").hidden = true; scOpt.midi = false; }
   // Gonzalo: «Nota con mi batería» encendida siempre de serie (una vez se enciende en los aparatos que la tenían apagada)
   else if (!scStore.midiOn1) { scOpt.midi = true; scStore.midiOn1 = 1; scSave(); }
   $("scMidi").checked = scOpt.midi;
+  $("scTol").value = scOpt.tol || "normal";
+  $("scTol").onchange = () => { scOpt.tol = $("scTol").value; scSave(); };
   $("scMidi").onchange = async () => {
     scOpt.midi = $("scMidi").checked; scSave();
     if (scOpt.midi && !(await midiConnect())) { scOpt.midi = $("scMidi").checked = false; scSave(); toast($("midiStatus").textContent); return; }
