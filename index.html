@@ -785,6 +785,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
             <button class="sv-bandtitle" type="button" id="svFold" aria-expanded="false" title="Desplegar las líneas"><span class="chev">▶</span>Líneas de la partitura</button>
             <span class="sv-sep" aria-hidden="true"></span>
             <button class="sv-clear" type="button" id="scSaveLines">Guardar líneas seleccionadas como compases</button>
+            <span class="sv-sep" aria-hidden="true"></span>
+            <button class="sv-clear" type="button" id="scUpdLines">Actualizar compás guardado seleccionado</button>
             <form class="sv-savef" id="scSaveForm" hidden>
               <input type="text" id="scSaveName" maxlength="60" aria-label="Nombre de los compases" placeholder="Establece un nombre">
               <button class="btn small primary" type="submit">Guardar</button>
@@ -1334,6 +1336,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const currentSong = () => lib.songs.find((s) => s.id === currentSongId) || null;
   const NO_TITLE = "Vídeo sin título";
   function setTitle(song, title) {
+    if (song.title === title) return;
     if (!song || !title || song.title !== NO_TITLE) return;
     song.title = title; persist(); renderLibrary();
   }
@@ -3383,7 +3386,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   }
   function toggleLine(s, i) {
     if (scoreRun) { renderSheet(); return; }
-    if (scFragOn[s.id]) { delete scFragOn[s.id]; renderScores(); }
+    if (scFragOn[s.id] && (i === "all" || i === "clear")) { delete scFragOn[s.id]; renderScores(); }
     if (i === "all") { scLinesMode[s.id] = !$("scAll").checked; if (!scLinesMode[s.id]) { scSelNow[s.id] = []; if (scLinesOpen) { scLinesOpen = false; placeLines(); } } }   // «Partitura completa» (desmarca las líneas)
     else if (i === "lines") { scLinesMode[s.id] = $("scLinesOn").checked; if (scLinesMode[s.id]) scSelNow[s.id] = []; if (scLinesMode[s.id] && scLinesOpen === false) { scLinesOpen = true; placeLines(); } }   // «Ensayar líneas»: se despliegan las líneas, sin ninguna marcada
     else if (i === "clear") { scSelNow[s.id] = []; scLinesMode[s.id] = false; }   // «Deseleccionar líneas»
@@ -3540,7 +3543,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const pick = scPick(s);
     if (!scLinesMode[s.id] || !pick.size) return toast("Marca «Ensayar líneas» y elige las líneas que quieras guardar.");
     const n = 1 + scFrags(s).reduce((m, f) => { const k = /^Compases #(\d+)$/.exec(f.name); return k ? Math.max(m, +k[1]) : m; }, 0);
-    $("scSaveLines").hidden = true; $("scSaveForm").hidden = false;
+    $("scSaveLines").hidden = true; $("scUpdLines").hidden = true; $("scSaveForm").hidden = false;
     const inp = $("scSaveName"); inp.value = `Compases #${n}`; inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
   };
   // Controles bajo el compás guardado elegido: hacen lo mismo que «Empezar ensayo», la pausa y la velocidad de la partitura
@@ -3560,7 +3563,17 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (isVid(s)) { $("scRate").value = String(r); $("scRate").onchange(); }
     else setScoreBpm(s.bpm * r);
   });
-  const scSaveClose = () => { $("scSaveForm").hidden = true; $("scSaveLines").hidden = false; };
+  const scSaveClose = () => { $("scSaveForm").hidden = true; $("scSaveLines").hidden = false; $("scUpdLines").hidden = false; };
+  // «Actualizar compás guardado seleccionado»: el compás guardado elegido pasa a tener las líneas marcadas ahora
+  $("scUpdLines").onclick = () => {
+    const s = curScore(); if (!s) return;
+    const f = scFrags(s).find((x) => x.id === scFragOn[s.id]);
+    if (!f) return toast("Elige primero en la lista el compás guardado que quieres cambiar.");
+    const lines = [...scPick(s)].sort((a, b) => a - b);
+    if (!scLinesMode[s.id] || !lines.length) return toast("Marca las líneas nuevas (con «Ensayar líneas») y vuelve a pulsar «Actualizar».");
+    f.lines = lines; f.updated = Date.now(); scSave(); renderScores();
+    toast(`«${f.name}» actualizado: línea${lines.length > 1 ? "s" : ""} ${lines.map((i) => i + 1).join(", ")}`);
+  };
   $("scSaveCancel").onclick = scSaveClose;
   $("scSaveName").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); scSaveClose(); } });
   $("scSaveForm").addEventListener("submit", (e) => {
@@ -4875,6 +4888,21 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   try { history.scrollRestoration = "manual"; } catch (e) {}
   const toTop = () => { window.scrollTo(0, 0); const a = $("libAside"); if (a) a.scrollTop = 0; };
   toTop(); window.addEventListener("load", () => { toTop(); setTimeout(toTop, 300); });
+  // Botones de empezar / pausa / parar: con ratón actúan al apretar (pointerdown), así nada se pierde aunque
+  // la pantalla cambie entre apretar y soltar; en pantallas táctiles siguen con el toque normal (para no saltar al hacer scroll)
+  function fastTap(el) {
+    if (!el || el.__fast) return; el.__fast = true;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch" || e.button !== 0 || el.disabled || el.hidden) return;
+      e.preventDefault(); el.__tapAt = performance.now(); el.click();
+    });
+    el.addEventListener("click", (e) => {   // el clic «de verdad» que llega al soltar ya se hizo al apretar
+      if (e.isTrusted && el.__tapAt && performance.now() - el.__tapAt < 1500) { el.__tapAt = 0; e.stopImmediatePropagation(); e.preventDefault(); }
+    }, true);
+  }
+  ["songBtn", "songPause", "goBtn", "fragPause", "scoreGo", "scorePause", "readyPlay"].forEach((id) => fastTap($(id)));
+  ["scFragGo", "scFragPause"].forEach((id) => fastTap(scFragCtlEl.querySelector("#" + id)));
+
   // ---------- Inicio ----------
   if (dedupeFragments()) persist();
   renderDrummers(); renderBoard(); renderLibrary(); updateFragUI();
