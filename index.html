@@ -1906,7 +1906,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     $("scorePanel").hidden = sec !== "scores";
     $("fragPanel").hidden = sec !== "songs";
     if (typeof closeScore === "function" && scoreOpen) { const o = SCORES.find((x) => x.id === scoreOpen); if (!o || scIsSong(o) !== (sec === "songs")) closeScore(); }
-    if (sec === "scores" && typeof renderScores === "function") renderScores();
+    if (sec === "scores" && typeof renderScores === "function") { renderScores(); midiAuto(); }
     requestAnimationFrame(() => { if (typeof spaceAside === "function") spaceAside(); });
   }
   document.querySelectorAll(".sec").forEach((b) => b.onclick = () => setSec(b.dataset.sec));
@@ -3356,6 +3356,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       .map((k) => `<span><svg class="${musClass()}" viewBox="0 0 26 22" aria-hidden="true">${icon[k][1]}</svg>${icon[k][0]}</span>`).join("");
   }
   function openScore(id) {
+    midiAuto();
     if (!$("ytPanel").hidden) ytClose();
     if (scoreRun) stopScore();
     if (running()) stopSession(true);
@@ -3685,7 +3686,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const EX_WIN = 0.15, EX_NEAR = 0.25;
   function examStart(r) {
     r.ex = null; $("svAcc").hidden = true;
-    if (!scOpt.midi || !midiAccess) return;
+    if (!scOpt.midi || !midiAccess || !midiAccess.inputs.size) return;   // sin batería enchufada no hay nota
     const ev = [], last = {};
     r.events.forEach((e, i) => { const c = EX_CLS[e.inst]; if (c && !e.nx) ev.push({ t: e.t, c, el: r.els[i], st: 0, gp: 1e9, gn: 1e9 }); });
     ev.forEach((e) => { const p = last[e.c]; if (p) { e.gp = p.gn = e.t - p.t; } last[e.c] = e; });
@@ -4051,6 +4052,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Opciones
   // Nota con la batería electrónica: al marcarla se conecta (Chrome pide permiso la primera vez)
   if (!navigator.requestMIDIAccess) { $("scMidiLbl").hidden = true; scOpt.midi = false; }
+  // Gonzalo: «Nota con mi batería» encendida siempre de serie (una vez se enciende en los aparatos que la tenían apagada)
+  else if (!scStore.midiOn1) { scOpt.midi = true; scStore.midiOn1 = 1; scSave(); }
   $("scMidi").checked = scOpt.midi;
   $("scMidi").onchange = async () => {
     scOpt.midi = $("scMidi").checked; scSave();
@@ -4240,6 +4243,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     midiListeners.forEach((f) => f(hit));
   }
   function midiWire() { midiAccess.inputs.forEach((inp) => (inp.onmidimessage = midiHit)); }
+  // Conexión automática con la batería: al abrir una partitura o «Mis partituras» (y al cargar la página si Chrome ya dio
+  // permiso), sin tener que pulsar «Conectar». Si no hay batería enchufada, no pasa nada: la nota solo cuenta con batería.
+  function midiAuto() { if (scOpt.midi && !midiAccess && navigator.requestMIDIAccess) midiConnect(); }
+  try { navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") midiAuto(); }, () => {}); } catch (e) {}
   async function midiConnect() {
     if (!navigator.requestMIDIAccess) { $("midiStatus").textContent = "Este navegador no puede leer la batería. Usa Chrome en el ordenador."; return false; }
     try { midiAccess = midiAccess || (await navigator.requestMIDIAccess()); }
