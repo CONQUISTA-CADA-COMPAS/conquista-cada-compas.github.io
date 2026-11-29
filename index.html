@@ -4831,6 +4831,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   if (window.ResizeObserver) new ResizeObserver(placeCoverHint).observe($("urlInput"));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCoverHint);
 
+  // Al cargar (o con F5) la página empieza siempre arriba del todo: el navegador no recuerda dónde se quedó el scroll
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  const toTop = () => { window.scrollTo(0, 0); const a = $("libAside"); if (a) a.scrollTop = 0; };
+  toTop(); window.addEventListener("load", () => { toTop(); setTimeout(toTop, 300); });
   // ---------- Inicio ----------
   if (dedupeFragments()) persist();
   renderDrummers(); renderBoard(); renderLibrary(); updateFragUI();
