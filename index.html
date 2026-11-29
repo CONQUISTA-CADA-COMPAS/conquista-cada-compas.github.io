@@ -4036,12 +4036,13 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     r.ex = null; $("svAcc").hidden = true;
     if (!scOpt.midi || !midiAccess || !midiAccess.inputs.size) return;   // sin batería enchufada no hay nota
     const ev = [], last = {};
+    const nxT = r.events.filter((e) => e.nx).map((e) => e.t);   // golpes de compases que no cuentan (cuenta, redoble)
     r.events.forEach((e, i) => { const c = EX_CLS[e.inst]; if (c && !e.nx) ev.push({ t: e.t, c, el: r.els[i], st: 0, gp: 1e9, gn: 1e9 }); });
     ev.forEach((e) => { const p = last[e.c]; if (p) { e.gp = p.gn = e.t - p.t; } last[e.c] = e; });
     // off = retraso medido (s): lo que tarda en salir el sonido + lo que va el niño por detrás. Se aprende mientras toca
     // (mediana de los últimos golpes) y se guarda para la próxima vez, por partitura con vídeo o sin él
     const lk = isVid(curScore()) ? "vid" : "app";
-    r.ex = { ev, cols: new Map(), good: 0, miss: 0, extra: 0, next: 0, pct: -1, fn: (h) => examHit(r, h), by: {}, lk, off: (scStore.lat || {})[lk] || 0, errs: [] };
+    r.ex = { ev, cols: new Map(), good: 0, miss: 0, extra: 0, next: 0, pct: -1, fn: (h) => examHit(r, h), by: {}, nxT, lk, off: (scStore.lat || {})[lk] || 0, errs: [] };
     midiListeners.add(r.ex.fn);
     $("svAcc").hidden = false; examShow(r);
   }
@@ -4099,7 +4100,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (best) { best.st = 1; x.good++; exPiece(x, best.c, true); exMark(x, best, true); }
     else {
       // un golpe algo desplazado de una nota de esa pieza ya cuenta como fallo de esa nota: no se castiga dos veces
-      const near = x.ev.some((e) => e.c === c && Math.abs(e.t - T) < EX_NEAR / r.exS);
+      // tampoco cuenta un golpe en un compás que no puntúa (cuenta, redoble)
+      const near = x.ev.some((e) => e.c === c && Math.abs(e.t - T) < EX_NEAR / r.exS) || x.nxT.some((t) => Math.abs(t - T) < EX_NEAR / r.exS);
       if (!near) x.extra++; else return;
     }
     examShow(r);
