@@ -397,6 +397,13 @@ main.wide > aside { display: none; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 700; z-index: 20; max-width: calc(100% - 32px); }
 textarea { width: 100%; min-height: 90px; font: 13px var(--mono); background: var(--surface); color: var(--fg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px; }
 /* Biblioteca compacta: una línea por canción, se despliega al pulsar */
+/* Apartados «Mis canciones» (izquierda) y «Mis partituras» (derecha) arriba del panel */
+.secs { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--line); margin-top: -4px; }
+.sec { border: none; background: none; padding: 2px 0 8px; margin-bottom: -1px; font-family: var(--display); font-weight: 800; font-size: 17px; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+.sec.on { color: var(--fg); border-bottom-color: var(--accent); }
+.sec:not(.on):hover { color: var(--accent-ink); }
+.songssec, .scorepanel { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.songssec[hidden], .scorepanel[hidden] { display: none; }
 .libpanel .lib { min-height: 0; gap: 2px; margin-inline: -6px; padding-inline: 6px; }
 /* La columna derecha tiene su propio scroll: se mueve ella sola y el vídeo se queda quieto */
 @media (min-width: 981px) {
@@ -811,7 +818,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   <aside class="col" id="libAside">
     <div id="boardSlotAside"></div>
     <div class="panel libpanel" id="libPanel">
-      <h2>Mis canciones <span class="who" id="whoTag"></span></h2>
+      <div class="secs" role="tablist" aria-label="Apartado">
+        <button class="sec on" type="button" role="tab" data-sec="songs" aria-selected="true">Mis canciones</button>
+        <button class="sec" type="button" role="tab" data-sec="scores" aria-selected="false">Mis partituras</button>
+        <span class="who" id="whoTag" hidden></span>
+      </div>
       <form class="drummer-form" id="drummerForm" hidden>
         <p class="note" id="drummerIntro"></p>
         <div class="row" style="gap:6px">
@@ -820,12 +831,42 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           <button class="btn small ghost" type="button" id="drummerCancel">Cancelar</button>
         </div>
       </form>
+      <div class="songssec" id="songsSec">
       <div class="tabs" role="tablist" aria-label="Mis canciones">
         <button class="tab on" type="button" role="tab" data-tab="saved" aria-selected="true">Canciones guardadas <span class="tc" id="tcSaved"></span></button>
         <button class="tab" type="button" role="tab" data-tab="others" aria-selected="false">Otros ensayos <span class="tc" id="tcOthers"></span></button>
       </div>
       <input type="search" class="libsearch" id="libSearch" placeholder="Buscar canción…" aria-label="Buscar canción" hidden>
       <div class="lib" id="library"></div>
+      </div>
+      <div class="scorepanel" id="scorePanel" hidden>
+        <div class="lib" id="scoreList"></div>
+        <button class="linkbtn capopen" type="button" id="midiOpen">🥁 Probar mi batería electrónica</button>
+        <div class="capbox" id="midiBox" hidden>
+          <p class="note midistatus" id="midiStatus">Con la batería conectada por USB, pulsa «Conectar» y Chrome te pedirá permiso.</p>
+          <div class="row capbtns"><button class="btn primary small" type="button" id="midiGo">Conectar</button><button class="btn small ghost" type="button" id="midiClear">Vaciar lista</button><button class="btn small ghost" type="button" id="midiClose">Cerrar</button></div>
+          <p class="note midipedal" id="midiPedal" hidden></p>
+          <div class="midihits" id="midiHits"></div>
+        </div>
+        <button class="linkbtn capopen" type="button" id="capOpen">📷 Capturar la partitura de un vídeo</button>
+        <div class="capbox" id="capBox" hidden>
+          <ol class="capsteps">
+            <li>Carga arriba el vídeo, con el enlace o con «Buscar».</li>
+            <li>Pulsa «Empezar captura». Chrome te pregunta qué compartir: elige <b>esta pestaña</b> y pulsa «Compartir».</li>
+            <li>El vídeo empieza solo desde el principio. Hasta que acabe, no pases el ratón por encima del vídeo ni cambies de pestaña.</li>
+            <li>Al terminar, pulsa «Descargar el archivo» y mándaselo a Claude por el chat.</li>
+          </ol>
+          <div class="row capbtns">
+            <button class="btn primary small" type="button" id="capStart">Empezar captura</button>
+            <button class="btn small capstop" type="button" id="capStop" hidden>■ Terminar</button>
+            <button class="btn small ghost" type="button" id="capClose">Cerrar</button>
+          </div>
+          <p class="note capstatus" id="capStatus" aria-live="polite"></p>
+          <canvas class="cappreview" id="capPreview" hidden></canvas>
+          <div class="cappages" id="capPages"></div>
+          <button class="btn primary small" type="button" id="capSave" hidden>Descargar el archivo</button>
+        </div>
+      </div>
     </div>
     <div class="panel fragpanel" id="fragPanel">
       <div class="row between"><h2 title="Consejo: incluye uno o dos compases antes y después del fill, así se practica también la entrada y la salida">Guardar compases</h2>
@@ -846,35 +887,6 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       <div class="row fragbtns">
         <button class="btn primary" type="button" id="saveFrag">Guardar</button>
         <button class="btn" type="button" id="newFrag">Nuevo</button>
-      </div>
-    </div>
-    <div class="panel scorepanel" id="scorePanel">
-      <h2>Mis partituras</h2>
-      <div class="lib" id="scoreList"></div>
-      <button class="linkbtn capopen" type="button" id="midiOpen">🥁 Probar mi batería electrónica</button>
-      <div class="capbox" id="midiBox" hidden>
-        <p class="note midistatus" id="midiStatus">Con la batería conectada por USB, pulsa «Conectar» y Chrome te pedirá permiso.</p>
-        <div class="row capbtns"><button class="btn primary small" type="button" id="midiGo">Conectar</button><button class="btn small ghost" type="button" id="midiClear">Vaciar lista</button><button class="btn small ghost" type="button" id="midiClose">Cerrar</button></div>
-        <p class="note midipedal" id="midiPedal" hidden></p>
-        <div class="midihits" id="midiHits"></div>
-      </div>
-      <button class="linkbtn capopen" type="button" id="capOpen">📷 Capturar la partitura de un vídeo</button>
-      <div class="capbox" id="capBox" hidden>
-        <ol class="capsteps">
-          <li>Carga arriba el vídeo, con el enlace o con «Buscar».</li>
-          <li>Pulsa «Empezar captura». Chrome te pregunta qué compartir: elige <b>esta pestaña</b> y pulsa «Compartir».</li>
-          <li>El vídeo empieza solo desde el principio. Hasta que acabe, no pases el ratón por encima del vídeo ni cambies de pestaña.</li>
-          <li>Al terminar, pulsa «Descargar el archivo» y mándaselo a Claude por el chat.</li>
-        </ol>
-        <div class="row capbtns">
-          <button class="btn primary small" type="button" id="capStart">Empezar captura</button>
-          <button class="btn small capstop" type="button" id="capStop" hidden>■ Terminar</button>
-          <button class="btn small ghost" type="button" id="capClose">Cerrar</button>
-        </div>
-        <p class="note capstatus" id="capStatus" aria-live="polite"></p>
-        <canvas class="cappreview" id="capPreview" hidden></canvas>
-        <div class="cappages" id="capPages"></div>
-        <button class="btn primary small" type="button" id="capSave" hidden>Descargar el archivo</button>
       </div>
     </div>
     <div class="panel" id="pubPanel">
@@ -1878,6 +1890,21 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 
   // ---------- Biblioteca ----------
   const openSongs = new Set();
+  // Apartado de arriba: «Mis canciones» o «Mis partituras». Cambiar de apartado para lo que suene.
+  let libSec = "songs";
+  function setSec(sec, quiet) {
+    if (sec === libSec) return;
+    if (!quiet) { stopSession(true); stopSong(); if (typeof scoreRun !== "undefined" && scoreRun) stopScore(); }
+    libSec = sec;
+    document.querySelectorAll(".sec").forEach((b) => { const on = b.dataset.sec === sec; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+    $("songsSec").hidden = sec !== "songs";
+    $("scorePanel").hidden = sec !== "scores";
+    $("fragPanel").hidden = sec !== "songs";
+    if (sec === "songs" && typeof closeScore === "function" && scoreOpen) closeScore();
+    if (sec === "scores" && typeof renderScores === "function") renderScores();
+    requestAnimationFrame(() => { if (typeof spaceAside === "function") spaceAside(); });
+  }
+  document.querySelectorAll(".sec").forEach((b) => b.onclick = () => setSec(b.dataset.sec));
   let libTab = "saved";
   document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
     if (t.dataset.tab === libTab) return;
@@ -2541,7 +2568,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // up (plica arriba): x = charles cerrado, o = charles abierto, c = crash, r = plato ride.  beats = tiempos por compás (4 si no se dice).  us (caja con plica arriba): S = caja, g = nota fantasma.
   // low (plica abajo): S = caja, B = bombo.  (hh = nombre antiguo de up.)
   const SCORES = [
-    { id: "when-you-were-young", title: "When You Were Young", sub: "The Killers · Jack Young · 116 compases", video: "0sZnzSgTaG4", div: 4, one: true, plain: true, lines: (() => {
+    { id: "when-you-were-young", owner: "Darío", title: "When You Were Young", sub: "The Killers · Jack Young · 116 compases", video: "0sZnzSgTaG4", div: 4, one: true, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo de Jack Young («How to Play»), compás a compás. Mismo formato que «All These Things».
       // us: X = golpe en el aro de la caja (cross stick) · hf: charles con el pie · M = tom medio («tom 2»)
       const b = [
@@ -2668,7 +2695,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     })(),
       // 130 golpes por minuto exactos (240/130 s por compás); el compás 3 (la cuenta) empieza en el segundo 8.451 (franja amarilla al capturar)
       bt: [4.759, 6.605, 8.451, 10.297, 12.143, 13.989, 15.836, 17.682, 19.528, 21.374, 23.22, 25.066, 26.913, 28.759, 30.605, 32.451, 34.297, 36.143, 37.989, 39.836, 41.682, 43.528, 45.374, 47.22, 49.066, 50.913, 52.759, 54.605, 56.451, 58.297, 60.143, 61.989, 63.836, 65.682, 67.528, 69.374, 71.22, 73.066, 74.913, 76.759, 78.605, 80.451, 82.297, 84.143, 85.989, 87.836, 89.682, 91.528, 93.374, 95.22, 97.066, 98.913, 100.759, 102.605, 104.451, 106.297, 108.143, 109.989, 111.836, 113.682, 115.528, 117.374, 119.22, 121.066, 122.913, 124.759, 126.605, 128.451, 130.297, 132.143, 133.989, 135.836, 137.682, 139.528, 141.374, 143.22, 145.066, 146.913, 148.759, 150.605, 152.451, 154.297, 156.143, 157.989, 159.836, 161.682, 163.528, 165.374, 167.22, 169.066, 170.913, 172.759, 174.605, 176.451, 178.297, 180.143, 181.989, 183.836, 185.682, 187.528, 189.374, 191.22, 193.066, 194.913, 196.759, 198.605, 200.451, 202.297, 204.143, 205.989, 207.836, 209.682, 211.528, 213.374, 215.22, 217.066, 218.913] },
-    { id: "for-reasons-unknown", title: "For Reasons Unknown", sub: "The Killers · Jack Young, grado 3 · 77 compases", video: "0_3Pla56rEY", div: 4, one: true, plain: true, lines: (() => {
+    { id: "for-reasons-unknown", owner: "Gabi", title: "For Reasons Unknown", sub: "The Killers · Jack Young, grado 3 · 77 compases", video: "0_3Pla56rEY", div: 4, one: true, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo de Jack Young (JYDT grado 3), compás a compás. Mismo formato que «All These Things».
       const b = [
         /* 1 */ { up: "x.......x", nx: true },
@@ -2755,7 +2782,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     })(),
       // 141 golpes por minuto exactos (240/141 s por compás); el compás 3 empieza en el segundo 6,59 (franja amarilla al capturar)
       bt: [3.186, 4.888, 6.59, 8.292, 9.994, 11.696, 13.399, 15.101, 16.803, 18.505, 20.207, 21.909, 23.611, 25.313, 27.016, 28.718, 30.42, 32.122, 33.824, 35.526, 37.228, 38.93, 40.633, 42.335, 44.037, 45.739, 47.441, 49.143, 50.845, 52.547, 54.25, 55.952, 57.654, 59.356, 61.058, 62.76, 64.462, 66.164, 67.867, 69.569, 71.271, 72.973, 74.675, 76.377, 78.079, 79.781, 81.484, 83.186, 84.888, 86.59, 88.292, 89.994, 91.696, 93.399, 95.101, 96.803, 98.505, 100.207, 101.909, 103.611, 105.313, 107.016, 108.718, 110.42, 112.122, 113.824, 115.526, 117.228, 118.93, 120.633, 122.335, 124.037, 125.739, 127.441, 129.143, 130.845, 132.547, 134.25] },
-    { id: "all-these-things", title: "All These Things That I've Done", sub: "The Killers · Jack Young, grado 5 · 84 compases", video: "FI4tahavfsg", div: 4, one: true, plain: true, lines: (() => {
+    { id: "all-these-things", owner: "Darío", title: "All These Things That I've Done", sub: "The Killers · Jack Young, grado 5 · 84 compases", video: "FI4tahavfsg", div: 4, one: true, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo de Jack Young (JYDT grado 5), compás a compás. 4/4 en semicorcheas, una sola voz.
       // up: x charles, o charles abierto, c crash · us: S caja · tm: F tom base (tom 3), H tom alto (tom 1) · low: B bombo · fl: f = flam
       // nx: compás que no cuenta para la nota con la batería (la cuenta inicial y el redoble de los compases 49-50)
@@ -2867,7 +2894,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       }));
       return lines;
     })() },
-    { id: "joker-and-the-thief", title: "Joker and the Thief", sub: "Wolfmother · 176 compases", video: "0LQ77YdkQek", div: 3, plain: true, lines: (() => {
+    { id: "joker-and-the-thief", owner: "Darío", title: "Joker and the Thief", sub: "Wolfmother · 176 compases", video: "0LQ77YdkQek", div: 3, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo (canal Drumschool Vriesema), compás a compás. 4/4 en tresillos (cada tiempo en 3).
       // up: x charles, o charles abierto, c crash, r ride · us (plica arriba): S caja, H tom alto, L tom bajo, F tom base · fl: f = flam · low: B bombo · qt: tresillos de negra
       const R = {}, A = { up: "x.xxxxx.xxxx" }, O = { up: "o.xxxxx.xxxx" };
@@ -2967,8 +2994,13 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   let scoreOpen = null, scoreRun = null;
   const curScore = () => SCORES.find((s) => s.id === scoreOpen);
   scStore.names = scStore.names || {}; scStore.who = scStore.who || {}; scStore.deleted = scStore.deleted || {};
+  // Una vez: las partituras con dueño (Gonzalo las repartió entre Darío y Gabi) olvidan el «Pasar a…» que tuvieran antes
+  if (!scStore.owners1) { ["when-you-were-young", "all-these-things", "joker-and-the-thief", "for-reasons-unknown"].forEach((id) => delete scStore.who[id]); scStore.owners1 = 1; try { localStorage.setItem(SCORE_KEY, JSON.stringify(scStore)); } catch (e) {} }
   const scTitle = (s) => scStore.names[s.id] || s.title;
-  const scWho = (s) => (scStore.who[s.id] && (scStore.who[s.id] === "all" || lib.drummers.some((d) => d.id === scStore.who[s.id])) ? scStore.who[s.id] : "all");   // por defecto, de todos
+  // Dueño por defecto de una partitura: el baterista cuyo nombre empieza igual que su «owner» (Darío / Gabi), sin tildes
+  const scFold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const scOwner = (s) => { if (!s.owner) return "all"; const o = scFold(s.owner).slice(0, 3); const d = lib.drummers.find((x) => scFold(x.name).slice(0, 3) === o); return d ? d.id : "all"; };
+  const scWho = (s) => (scStore.who[s.id] && (scStore.who[s.id] === "all" || lib.drummers.some((d) => d.id === scStore.who[s.id])) ? scStore.who[s.id] : scOwner(s));   // si no se ha elegido en este dispositivo: su dueño, o de todos
   const scAllName = () => (lib.drummers.length === 2 ? lib.drummers.map((d) => d.name).join(" y ") : "Todos los bateristas");
   const scVisible = (s) => { if (scStore.deleted[s.id]) return false; const w = scWho(s); return w === "all" || !drummerId || w === drummerId; };
   function refreshScores() { if (scoreOpen && !scVisible(curScore())) closeScore(); else renderScores(); }
@@ -4509,6 +4541,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function spaceAside() {
     const a = $("libAside"); if (!a) return;
     const narrow = window.matchMedia("(max-width: 980px)").matches || document.querySelector("main").classList.contains("wide");
+    $("libPanel").style.minHeight = "";
     if (narrow) { a.style.gap = ""; return; }
     const panels = [];
     for (const el of a.querySelectorAll(":scope > .panel")) { if (el.offsetHeight > 0) panels.push(el); if (el.id === "pubPanel") break; }
@@ -4516,6 +4549,14 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const sum = panels.reduce((t, el) => t + el.getBoundingClientRect().height, 0);
     const pad = parseFloat(getComputedStyle(a).paddingTop) + parseFloat(getComputedStyle(a).paddingBottom);
     const g = (a.clientHeight - pad - sum) / (panels.length - 1);
+    // en «Mis partituras» el panel de arriba se alarga hasta abajo y los demás quedan juntos (sin huecos grandes)
+    if (libSec === "scores" && g > 12) {
+      a.style.gap = "12px";
+      const lp = $("libPanel"), end = $("stage").getBoundingClientRect().bottom;   // que «Comparte…» acabe a la altura del final del vídeo
+      const extra = end - $("pubPanel").getBoundingClientRect().bottom;
+      if (extra > 0) lp.style.minHeight = (lp.getBoundingClientRect().height + extra) + "px";
+      return;
+    }
     a.style.gap = Math.max(12, Math.min(60, g)) + "px";
   }
   if (window.ResizeObserver) {
@@ -4574,7 +4615,6 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       if ($("libPanel").parentElement !== $("boardSlotMain")) $("boardSlotMain").appendChild($("libPanel"));
       if ($("fragPanel").parentElement !== $("boardSlotMain") || $("fragPanel").previousElementSibling !== $("libPanel")) $("libPanel").after($("fragPanel"));
     }
-    if ($("fragPanel").nextElementSibling !== $("scorePanel")) $("fragPanel").after($("scorePanel"));
     placeCoverHint();
   }
   narrowMQ.addEventListener ? narrowMQ.addEventListener("change", placeBoard) : narrowMQ.addListener(placeBoard);
