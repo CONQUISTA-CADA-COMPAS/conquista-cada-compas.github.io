@@ -644,6 +644,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .hs-sub .hs-rows { margin-left: 26px; }
 .hs-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 8px; border-radius: 6px; background: #f3f6f8; }
 .hs-row b { color: #00a57a; }
+.hs-row .hs-spd { font-family: var(--mono); font-weight: 700; color: #15202b; }
 .hs-row .hs-sep { color: #9aa7b3; margin: 0 6px; }
 .hs-row .hs-lvl { font-weight: 700; color: #00a57a; }
 .hs-row .hs-date { color: #5a6876; }
@@ -3705,13 +3706,14 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function scHistLine(e) {
     const d = new Date(e.t), date = d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     const what = e.lines ? `Líneas ${e.lines.map((i) => i + 1).join(", ")} · ` : "";
-    if (e.acc == null) return { html: `${what}Ensayo completado, sin la batería conectada (sin nota)<span class="hs-sep">|</span><span class="hs-date"></span>`, date, text: `${what}Ensayo completado, sin la batería conectada | ${date}` };
+    const spd = e.rate != null ? fmtRate(e.rate) : e.bpm ? `${e.bpm} golpes/min` : "";   // velocidad (los ensayos antiguos no la tienen)
+    if (e.acc == null) return { html: `${what}${spd ? `<span class="hs-spd">${spd}</span> · ` : ""}Completado sin la batería (sin nota)<span class="hs-sep">|</span><span class="hs-date"></span>`, date, text: `${what}${spd ? spd + " · " : ""}Completado sin la batería | ${date}` };
     const lag = Math.abs(e.off || 0) >= 0.02 ? ` · golpes ${fmtSec(e.off)} s ${e.off > 0 ? "tarde" : "pronto"}` : "";
     const pieces = Object.entries(e.by || {}).map(([k, v]) => `${k} ${v} %`).join(" · ");
     // exigencia elegida (los ensayos de antes eran todos «Normal») y % de golpes perfectos
     const lvl = { normal: "Normal", alta: "Exigente", max: "Muy exigente" }[e.tol || "normal"], perf = e.perf != null ? ` · perfectos ${e.perf} %` : "";
-    const head = `${what}${lvl} · Acierto ${e.acc} %${perf} (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}`;
-    return { html: `${what}<span class="hs-lvl">${lvl}</span> · <b>Acierto ${e.acc} %</b>${perf} (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}${pieces ? `<span class="hs-sep">|</span>${pieces}` : ""}<span class="hs-sep">|</span><span class="hs-date"></span>`,
+    const head = `${what}${spd ? spd + " · " : ""}${lvl} · Acierto ${e.acc} %${perf} (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}`;
+    return { html: `${what}${spd ? `<span class="hs-spd">${spd}</span> · ` : ""}<span class="hs-lvl">${lvl}</span> · <b>Acierto ${e.acc} %</b>${perf} (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}${pieces ? `<span class="hs-sep">|</span>${pieces}` : ""}<span class="hs-sep">|</span><span class="hs-date"></span>`,
       date, text: `${head}${pieces ? " | " + pieces : ""} | ${date}` };
   }
   function scHistBlock(key, name, list, sub) {
@@ -4229,6 +4231,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const which = !lm ? "all" : f ? f.id : "lines";
     const e = { t: Date.now() };
     if (which === "lines") e.lines = pick;
+    if (isVid(s)) e.rate = +(r.rate || scStore.rate[s.id] || 1); else e.bpm = scBpm(s);   // velocidad del ensayo
     const x = r.ex;
     if (x && x.good + x.miss + x.extra) {
       const n = x.good + x.miss + x.extra;
