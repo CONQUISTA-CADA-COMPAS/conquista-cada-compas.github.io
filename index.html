@@ -533,17 +533,17 @@ aside .f-row .f-name { padding: 5px 8px; }
 kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* Controles de ensayo dentro de «Mis canciones», en pequeño */
-#songCtl, #fragCtl { flex-wrap: nowrap; gap: 6px; margin: 4px 0 6px; }
-#songCtl .go, #fragCtl .go { font-size: 14px; padding: 6px 10px; }
-#songCtl #songBtn, #fragCtl #goBtn { flex: 1 1 auto; }
-#songCtl .speedbtn, #fragCtl .speedbtn { min-width: 74px; flex: none; }
+#songCtl, #fragCtl, #scFragCtl { flex-wrap: nowrap; gap: 6px; margin: 4px 0 6px; }
+#songCtl .go, #fragCtl .go, #scFragCtl .go { font-size: 14px; padding: 6px 10px; }
+#songCtl #songBtn, #fragCtl #goBtn, #scFragCtl #scFragGo { flex: 1 1 auto; }
+#songCtl .speedbtn, #fragCtl .speedbtn, #scFragCtl .speedbtn { min-width: 74px; flex: none; }
 .h-ctl { padding: 0 2px 6px 2px; }
 .s-body .f-label { display: flex; align-items: center; gap: 8px; width: 100%; margin: 6px 0 2px; padding: 4px 2px; background: none; border: none; border-radius: 6px;
   font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .s-body .f-label:hover { background: var(--surface-2); }
 .s-body .f-label .chev { font-size: 10px; width: 14px; }
 .s-body .f-label .sc { font-family: var(--mono); font-size: 11px; letter-spacing: 0; background: var(--surface-2); border-radius: 999px; padding: 0 7px; }
-.s-body #fragCtl { margin: 2px 0 8px 22px; }
+.s-body #fragCtl, .s-body #scFragCtl { margin: 2px 0 8px 22px; }
 #boardSlotMain .libpanel { width: 100%; max-width: 900px; margin-left: auto; position: static; max-height: none; }
 /* ---------- Mis partituras ---------- */
 .countin { z-index: 5; }
@@ -703,11 +703,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 /* En el móvil la partitura necesita más alto que el vídeo */
 @media (max-width: 980px) { .stage.scoring { aspect-ratio: auto; height: 470px; max-height: 80svh; } }
 /* Pausa y barra de control sobre el vídeo */
-#songCtl .pausebtn, #fragCtl .pausebtn { flex: none; font-size: 14px; padding: 6px 10px; }
+#songCtl .pausebtn, #fragCtl .pausebtn, #scFragCtl .pausebtn { flex: none; font-size: 14px; padding: 6px 10px; }
 /* Pausa / Seguir en magenta, como «Parar» */
-#songCtl .pausebtn, #fragCtl .pausebtn, .sv-ctl .pausebtn { background: var(--surface); border-color: var(--done); color: var(--done); }
+#songCtl .pausebtn, #fragCtl .pausebtn, #scFragCtl .pausebtn, .sv-ctl .pausebtn { background: var(--surface); border-color: var(--done); color: var(--done); }
 .sv-ctl .pausebtn { font-size: 15px; padding: 8px 16px; flex: none; }
-#songCtl .pausebtn:hover, #fragCtl .pausebtn:hover, .sv-ctl .pausebtn:hover { background: var(--done-soft); border-color: var(--done); color: var(--done); }
+#songCtl .pausebtn:hover, #fragCtl .pausebtn:hover, #scFragCtl .pausebtn:hover, .sv-ctl .pausebtn:hover { background: var(--done-soft); border-color: var(--done); color: var(--done); }
 .transport { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; display: flex; gap: 6px; padding: 6px;
   background: rgba(6, 14, 24, .62); border-radius: 999px; opacity: .8; }
 .transport:hover, .transport:focus-within { opacity: 1; }
@@ -843,6 +843,14 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         <div class="speedwrap">
           <button class="btn go speedbtn" type="button" id="fragSpeedBtn" aria-haspopup="true" aria-expanded="false" title="Velocidad del compás">1× <span class="caret">▾</span></button>
           <div class="speedmenu" id="fragSpeedMenu" hidden role="menu"></div>
+        </div>
+      </div>
+      <div class="row gorow ctlrow" id="scFragCtl">
+        <button class="btn primary go" type="button" id="scFragGo">▶ Empezar ensayo</button>
+        <button class="btn go pausebtn" type="button" id="scFragPause" hidden>❚❚ Pausa</button>
+        <div class="speedwrap">
+          <button class="btn go speedbtn" type="button" id="scFragSpeedBtn" aria-haspopup="true" aria-expanded="false" title="Velocidad">1× <span class="caret">▾</span></button>
+          <div class="speedmenu" id="scFragSpeedMenu" hidden role="menu"></div>
         </div>
       </div>
       <div hidden><div id="repBig"></div><div id="stageLabel"></div><div id="dots"></div></div>
@@ -1193,6 +1201,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     $("songBtn").classList.toggle("armed", w && readyKind === "song");
     $("goBtn").classList.toggle("armed", w && readyKind === "frag");
     $("scoreGo").classList.toggle("armed", w && readyKind === "score");
+    try { scFragCtlEl.querySelector("#scFragGo").classList.toggle("armed", w && readyKind === "score"); } catch (e) {}   // (aún sin crear al cargar)
   }
   // Cuenta atrás 1…5 (un número por segundo, con clic) antes de que empiece la canción
   let countdownTimers = null;
@@ -3073,6 +3082,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const scFragKey = (s) => (drummerId || "all") + ":" + s.id;
   const scFrags = (s) => scStore.frags[scFragKey(s)] || (scStore.frags[scFragKey(s)] = []);
   const scFragOn = {};   // compás guardado elegido en cada partitura (para resaltarlo)
+  let scFragCtlClosed = false;   // el desplegable del compás elegido (Empezar ensayo + velocidad), plegado con su triangulito
+  const scFragCtlEl = $("scFragCtl"), scFragHome = scFragCtlEl.parentElement;
   const scSel = (s) => (scLinesMode[s.id] ? scPick(s) : new Set(s.lines.map((_, i) => i)));   // lo que se ensaya
   const scBpm = (s) => scStore.bpm[s.id] || s.bpm;
   let scoreOpen = null, scoreRun = null;
@@ -3264,6 +3275,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     updateScoreBtn();
   }
   function renderScoreBox(box, keep, emptyMsg) {
+    if (box.contains(scFragCtlEl)) scFragHome.append(scFragCtlEl);
     box.innerHTML = "";
     // La última partitura que se añade (la primera de SCORES) va SIEMPRE la primera; las demás, en el orden guardado
     const pos = (s) => { if (s.id === SC_LATEST) return -1e9; const i = (scStore.order2 || []).indexOf(s.id); return i < 0 ? -1e6 + SCORES.indexOf(s) : i; };
@@ -3317,21 +3329,31 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           wrap.append(lab);
           const fl = document.createElement("div"); fl.className = "f-list";
           frs.forEach((f) => {
+            const isCur = scFragOn[s.id] === f.id, ctlOpen = isCur && !scFragCtlClosed;
             const row = document.createElement("div");
-            row.className = "f-row" + (scFragOn[s.id] === f.id ? " active" : "");
-            row.innerHTML = `<span></span><span></span><button class="f-name" type="button"></button><button class="iconbtn" type="button" title="Borrar" aria-label="Borrar">×</button>`;
+            row.className = "f-row" + (isCur ? " active" : "") + (ctlOpen ? " open" : "");
+            row.dataset.frag = f.id;
+            row.innerHTML = `<span class="grip" tabindex="0" role="button" title="Arrastra para cambiar de posición (o usa las flechas ↑ ↓)" aria-label="Mover compás"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></g></svg></span><button class="f-chev" type="button" aria-label="Mostrar u ocultar «Empezar ensayo»" aria-expanded="${ctlOpen}"><span class="chev">▶</span></button><button class="f-name" type="button"></button><button class="iconbtn" type="button" title="Borrar" aria-label="Borrar">×</button>`;
             const nb = row.querySelector(".f-name");
             nb.textContent = f.name; nb.title = `${f.name} · línea${f.lines.length > 1 ? "s" : ""} ${f.lines.map((i) => i + 1).join(", ")}`;
-            nb.onclick = () => {   // elige esas líneas para ensayarlas
+            const pickFrag = () => {   // elige esas líneas para ensayarlas
               if (scoreRun) return;
-              scFragOn[s.id] = f.id; scLinesMode[s.id] = true; scSelNow[s.id] = f.lines.slice();
-              scLinesOpen = true; placeLines(); renderSheet(); renderScores();
+              scFragOn[s.id] = f.id; scFragCtlClosed = false; scLinesMode[s.id] = true; scSelNow[s.id] = f.lines.slice();
+              scLinesOpen = false; placeLines(); renderSheet(); renderScores();   // las líneas se pliegan: más sitio para ensayar
             };
+            nb.onclick = pickFrag;
+            row.querySelector(".f-chev").onclick = () => { if (isCur) { scFragCtlClosed = !scFragCtlClosed; renderScores(); } else pickFrag(); };
             const x = row.querySelector(".iconbtn");
             x.onclick = () => askDelete(x, () => { const a = scFrags(s); a.splice(a.indexOf(f), 1); if (scFragOn[s.id] === f.id) delete scFragOn[s.id]; scSave(); renderScores(); });
             fl.append(row);
+            if (ctlOpen) { fl.append(scFragCtlEl); scFragCtlUpdate(); }   // Empezar ensayo + velocidad
           });
           wrap.append(fl); body.append(wrap);
+          if (frs.length > 1) enableSongDrag(fl, (ids) => {   // ordenar arrastrando (asa ⋮⋮) o con las flechas, como en las canciones
+            const a = scFrags(s), byId = new Map(a.map((f) => [f.id, f]));
+            const next = [...ids.map((id) => byId.get(id)).filter(Boolean), ...a.filter((f) => !ids.includes(f.id))];
+            a.splice(0, a.length, ...next); scSave(); renderScores();
+          }, ".f-row", "frag");
         }
         item.append(body);
       }
@@ -3362,7 +3384,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function toggleLine(s, i) {
     if (scoreRun) { renderSheet(); return; }
     if (scFragOn[s.id]) { delete scFragOn[s.id]; renderScores(); }
-    if (i === "all") { scLinesMode[s.id] = !$("scAll").checked; if (!scLinesMode[s.id]) scSelNow[s.id] = []; }   // «Partitura completa» (desmarca las líneas)
+    if (i === "all") { scLinesMode[s.id] = !$("scAll").checked; if (!scLinesMode[s.id]) { scSelNow[s.id] = []; if (scLinesOpen) { scLinesOpen = false; placeLines(); } } }   // «Partitura completa» (desmarca las líneas)
     else if (i === "lines") { scLinesMode[s.id] = $("scLinesOn").checked; if (scLinesMode[s.id]) scSelNow[s.id] = []; if (scLinesMode[s.id] && scLinesOpen === false) { scLinesOpen = true; placeLines(); } }   // «Ensayar líneas»: se despliegan las líneas, sin ninguna marcada
     else if (i === "clear") { scSelNow[s.id] = []; scLinesMode[s.id] = false; }   // «Deseleccionar líneas»
     else {   // una línea: se marca o desmarca, y se pasa a ensayar líneas
@@ -3467,7 +3489,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (songCounting || songPlaying) stopSong();
     if (!$("readyOverlay").hidden) $("readyCancel").click();
     hideDone();
-    scSaveClose(); delete scFragOn[id];
+    scSaveClose(); delete scFragOn[id]; scFragCtlClosed = false;
     scoreOpen = id; delete scSelNow[id]; delete scLinesMode[id]; scLinesOpen = false; $("svAcc").hidden = true;   // las líneas, plegadas al abrir
     openSongs.clear(); renderLibrary();   // al abrir una partitura se pliegan las canciones
     $("scoreView").hidden = false; $("stage").classList.add("scoring");
@@ -3521,6 +3543,23 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     $("scSaveLines").hidden = true; $("scSaveForm").hidden = false;
     const inp = $("scSaveName"); inp.value = `Compases #${n}`; inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
   };
+  // Controles bajo el compás guardado elegido: hacen lo mismo que «Empezar ensayo», la pausa y la velocidad de la partitura
+  function scFragCtlUpdate() {
+    const q = (id) => scFragCtlEl.querySelector("#" + id), g = q("scFragGo"), pb = q("scFragPause"), sp = $("scorePause");
+    g.textContent = scoreRun ? "■ Parar" : "▶ Empezar ensayo"; g.classList.toggle("stopping", !!scoreRun);
+    g.classList.toggle("armed", $("scoreGo").classList.contains("armed"));
+    pb.hidden = sp.hidden; pb.textContent = sp.textContent;
+    const s = curScore(); if (s) q("scFragSpeedBtn").firstChild.nodeValue = fmtRate(scFragRate(s)) + " ";
+  }
+  $("scFragGo").onclick = () => { if (scLinesOpen) { scLinesOpen = false; placeLines(); } $("scoreGo").click(); scFragCtlUpdate(); };
+  $("scFragPause").onclick = () => { $("scorePause").click(); scFragCtlUpdate(); };
+  // velocidad: en las canciones con partitura, la «×» de la canción; en los ejercicios, la misma «×» sobre su velocidad de serie
+  const scFragRate = (s) => (isVid(s) ? +(scStore.rate[s.id] || 1) : Math.round(scBpm(s) / s.bpm * 100) / 100);
+  speedPicker("scFragSpeedBtn", "scFragSpeedMenu", () => { const s = curScore(); return s ? scFragRate(s) : 1; }, (r) => {
+    const s = curScore(); if (!s) return;
+    if (isVid(s)) { $("scRate").value = String(r); $("scRate").onchange(); }
+    else setScoreBpm(s.bpm * r);
+  });
   const scSaveClose = () => { $("scSaveForm").hidden = true; $("scSaveLines").hidden = false; };
   $("scSaveCancel").onclick = scSaveClose;
   $("scSaveName").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); scSaveClose(); } });
@@ -3653,6 +3692,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const b = $("scoreGo"); if (!b) return;
     b.textContent = scoreRun ? "■ Parar ensayo" : "▶ Empezar ensayo";
     b.classList.toggle("stopping", !!scoreRun);
+    if (typeof scFragCtlUpdate === "function" && scFragCtlEl.isConnected && scFragCtlEl.parentElement !== scFragHome) setTimeout(scFragCtlUpdate, 0);
     const pb = $("scorePause"); if (pb) { pb.hidden = !scoreRun; if (scoreRun && scoreRun.waitSync && scoreRun.stream) pb.hidden = true;
       pb.textContent = scoreRun && scoreRun.waitSync ? "¡Ya! (primer golpe)" : scoreRun && scoreRun.paused ? "▶ Seguir" : "❚❚ Pausa"; pb.classList.toggle("syncbtn", !!(scoreRun && scoreRun.waitSync)); }
   }
