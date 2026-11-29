@@ -402,6 +402,8 @@ textarea { width: 100%; min-height: 90px; font: 13px var(--mono); background: va
 .sec { border: none; background: none; padding: 2px 0 8px; margin-bottom: -1px; font-family: var(--display); font-weight: 800; font-size: 17px; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
 .sec.on { color: var(--fg); border-bottom-color: var(--accent); }
 .sec:not(.on):hover { color: var(--accent-ink); }
+.subh { font-family: var(--body, inherit); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 -6px; }
+.songssec .subh + .scorepanel { margin-top: 0; }
 .songssec, .scorepanel { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .songssec[hidden], .scorepanel[hidden] { display: none; }
 .libpanel .lib { min-height: 0; gap: 2px; margin-inline: -6px; padding-inline: 6px; }
@@ -832,6 +834,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         </div>
       </form>
       <div class="songssec" id="songsSec">
+      <h3 class="subh">Canciones con partitura</h3>
+      <div class="scorepanel songscores"><div class="lib" id="songScoreList"></div></div>
+      <h3 class="subh">Canciones sin partitura</h3>
       <div class="tabs" role="tablist" aria-label="Mis canciones">
         <button class="tab on" type="button" role="tab" data-tab="saved" aria-selected="true">Canciones guardadas <span class="tc" id="tcSaved"></span></button>
         <button class="tab" type="button" role="tab" data-tab="others" aria-selected="false">Otros ensayos <span class="tc" id="tcOthers"></span></button>
@@ -1900,7 +1905,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     $("songsSec").hidden = sec !== "songs";
     $("scorePanel").hidden = sec !== "scores";
     $("fragPanel").hidden = sec !== "songs";
-    if (sec === "songs" && typeof closeScore === "function" && scoreOpen) closeScore();
+    if (typeof closeScore === "function" && scoreOpen) { const o = SCORES.find((x) => x.id === scoreOpen); if (!o || scIsSong(o) !== (sec === "songs")) closeScore(); }
     if (sec === "scores" && typeof renderScores === "function") renderScores();
     requestAnimationFrame(() => { if (typeof spaceAside === "function") spaceAside(); });
   }
@@ -3178,12 +3183,19 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const musClass = () => "mus" + (scOpt.colors ? " color" : "");
 
   // Panel «Mis partituras»
+  // Partituras de canción (con vídeo de YouTube) van en «Mis canciones › Canciones con partitura»; los ejercicios, en «Mis partituras»
+  const scIsSong = (s) => !!s.video;
   function renderScores() {
-    const box = $("scoreList"); box.innerHTML = "";
+    renderScoreBox($("songScoreList"), scIsSong, `Todavía no hay canciones con partitura para ${drummerName(drummerId) || "este baterista"}.`);
+    renderScoreBox($("scoreList"), (s) => !scIsSong(s), `No hay partituras para ${drummerName(drummerId) || "este baterista"}.`);
+    updateScoreBtn();
+  }
+  function renderScoreBox(box, keep, emptyMsg) {
+    box.innerHTML = "";
     // La última partitura que se añade (la primera de SCORES) va SIEMPRE la primera; las demás, en el orden guardado
     const pos = (s) => { if (s.id === SC_LATEST) return -1e9; const i = (scStore.order2 || []).indexOf(s.id); return i < 0 ? -1e6 + SCORES.indexOf(s) : i; };
-    const list = SCORES.filter(scVisible).sort((a, b) => pos(a) - pos(b));
-    if (!list.length) box.innerHTML = `<p class="lib-empty">No hay partituras para ${drummerName(drummerId) || "este baterista"}.</p>`;
+    const list = SCORES.filter((s) => scVisible(s) && keep(s)).sort((a, b) => pos(a) - pos(b));
+    if (!list.length) box.innerHTML = `<p class="lib-empty"></p>`, box.firstChild.textContent = emptyMsg;
     list.forEach((s) => {
       const open = scoreOpen === s.id;
       const item = document.createElement("div");
@@ -3231,7 +3243,6 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       const rest = (scStore.order2 || []).concat(SCORES.map((x) => x.id)).filter((id, i, a) => !ids.includes(id) && a.indexOf(id) === i);
       scStore.order2 = ids.concat(rest); scSave(); renderScores();
     });
-    updateScoreBtn();
   }
   function scRename(item, s) {
     const head = item.querySelector(".s-head");
