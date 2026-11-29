@@ -4171,6 +4171,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Va en canciones.json como «scores»: compases guardados e historial de cada baterista, orden, nombres, dueños, borradas y velocidades.
   // Al juntar gana lo más nuevo (marcas de tiempo …T); el historial se suma (no se pierde ningún ensayo).
   function scSyncOut() {
+    Object.keys(scStore.frags || {}).forEach((k) => {
+      const a = scStore.frags[k] || [];
+      if (!a.length && !scStore.fragsT[k]) { delete scStore.frags[k]; return; }   // listas vacías que nunca tuvieron nada: no se envían
+      if (a.length && !scStore.fragsT[k]) scStore.fragsT[k] = Math.max(1, ...a.map((f) => f.updated || 0));
+    });
     const pick = (k) => scStore[k] || {};
     return { frags: pick("frags"), fragsT: pick("fragsT"), hist: pick("hist"), order2: scStore.order2 || [], orderT: scStore.orderT || 0,
       names: pick("names"), namesT: pick("namesT"), who: pick("who"), whoT: pick("whoT"), deleted: pick("deleted"),
@@ -4185,8 +4190,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const mapKey = (k) => { const i = k.indexOf(":"); const who = k.slice(0, i); return (idMap[who] || who) + k.slice(i); };
     // compases guardados: cada baterista+partitura entero, gana el más nuevo
     Object.keys(d.frags || {}).forEach((rk) => {
-      const k = mapKey(rk), rt = (d.fragsT || {})[rk] || 0;
-      if (rt > (scStore.fragsT[k] || 0)) { scStore.frags[k] = (d.frags[rk] || []).map((f) => ({ ...f, lines: (f.lines || []).slice() })); scStore.fragsT[k] = rt; }
+      const k = mapKey(rk), rt = (d.fragsT || {})[rk] || 0, theirs = d.frags[rk] || [], mine = scStore.frags[k] || [];
+      const take = theirs.length && !mine.length ? true : !theirs.length && !rt ? false : rt > (scStore.fragsT[k] || 0);
+      if (take) { scStore.frags[k] = (d.frags[rk] || []).map((f) => ({ ...f, lines: (f.lines || []).slice() })); scStore.fragsT[k] = rt; }
     });
     // historial: se suman los ensayos de los dos lados (sin repetir)
     scStore.hist = scStore.hist || {};
