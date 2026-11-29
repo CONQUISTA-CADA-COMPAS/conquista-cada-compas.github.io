@@ -618,6 +618,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .sv-acc { font-family: var(--display); font-weight: 800; font-size: clamp(15px, 1.8vw, 22px); color: #00a57a; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sv-acc.up { animation: accUp .4s ease-out; } .sv-acc.down { animation: accDown .4s ease-out; }
 @keyframes accUp { from { transform: scale(1.18); } } @keyframes accDown { from { color: #ff0b5e; transform: scale(1.12); } }
+.mus .h.miss ellipse:not(.ol) { fill: #ff0b5e; } .mus .h.miss path:not(.ol), .mus .h.miss circle:not(.ol) { stroke: #ff0b5e; }
 .mus .n.ok .h { filter: drop-shadow(0 0 2px #00d49e) drop-shadow(0 0 3px #00d49e); }
 .mus .cm { fill: #00b386; font: 800 15px var(--body); text-anchor: middle; dominant-baseline: central; }
 .mus .xm { fill: #ff0b5e; font: 800 18px var(--body); text-anchor: middle; dominant-baseline: central; }
@@ -3260,7 +3261,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const US = { S: { y: Y0 + SP * 1.5, inst: "S", h: "S" }, g: { y: Y0 + SP * 1.5, inst: "G", h: "S", ghost: true },
     H: { y: Y0 + SP * 0.5, inst: "T1", h: "1" }, M: { y: Y0 + SP, inst: "T2", h: "2" }, L: { y: Y0 + SP * 2, inst: "T2", h: "2" }, F: { y: Y0 + SP * 2.5, inst: "T3", h: "3" } };
   // Flam: notita pequeña tachada justo antes, unida con una ligadura
-  const svGrace = (cx, y) => { const gx = cx - 12; return `<g class="h"><ellipse cx="${gx}" cy="${y + 1}" rx="3.9" ry="2.9" transform="rotate(-20 ${gx} ${y + 1})" fill="currentColor"/><rect x="${gx + 3}" y="${y - 15}" width="1" height="16" fill="currentColor"/><path d="M${gx} ${y - 6}l7 -6" stroke="currentColor" stroke-width="1"/><path d="M${gx - 2} ${y + 6}q${(cx - gx) / 2 + 2} 6 ${cx - gx + 2} 0" fill="none" stroke="currentColor" stroke-width="1"/></g>`; };
+  const svGrace = (cx, y) => { const gx = cx - 12; return `<g class="h gr"><ellipse cx="${gx}" cy="${y + 1}" rx="3.9" ry="2.9" transform="rotate(-20 ${gx} ${y + 1})" fill="currentColor"/><rect x="${gx + 3}" y="${y - 15}" width="1" height="16" fill="currentColor"/><path d="M${gx} ${y - 6}l7 -6" stroke="currentColor" stroke-width="1"/><path d="M${gx - 2} ${y + 6}q${(cx - gx) / 2 + 2} 6 ${cx - gx + 2} 0" fill="none" stroke="currentColor" stroke-width="1"/></g>`; };
   // Compases a partir de x0; t0 = tiempo (en pulsos) en que empiezan. Devuelve el SVG y las notas con su momento.
   function svBars(barList, x0, t0, id, g) {
     let svg = "", notes = [], k = 0;
@@ -4074,7 +4075,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (!scOpt.midi || !midiAccess || !midiAccess.inputs.size) return;   // sin batería enchufada no hay nota
     const ev = [], last = {};
     const nxT = r.events.filter((e) => e.nx).map((e) => e.t);   // golpes de compases que no cuentan (cuenta, redoble)
-    r.events.forEach((e, i) => { const c = EX_CLS[e.inst]; if (c && !e.nx) ev.push({ t: e.t, c, el: r.els[i], st: 0, gp: 1e9, gn: 1e9 }); });
+    // cada nota sabe cuál de las cabezas de su columna es la suya (mismo orden en que se dibujan), para pintar de magenta solo la fallada
+    const hn = new Map(), hix = r.events.map((e, i) => { const el = r.els[i]; const k = hn.get(el) || 0; hn.set(el, k + 1); return k; });
+    r.events.forEach((e, i) => { const c = EX_CLS[e.inst]; if (c && !e.nx) ev.push({ t: e.t, c, el: r.els[i], hi: hix[i], st: 0, gp: 1e9, gn: 1e9 }); });
     ev.forEach((e) => { const p = last[e.c]; if (p) { e.gp = p.gn = e.t - p.t; } last[e.c] = e; });
     // off = retraso medido (s): lo que tarda en salir el sonido + lo que va el niño por detrás. Se aprende mientras toca
     // (mediana de los últimos golpes) y se guarda para la próxima vez, por partitura con vídeo o sin él
@@ -4089,7 +4092,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function exMark(x, e, ok) {
     const el = e.el; if (!el) return;
     if (ok) { if (!el.classList.contains("bad")) el.classList.add("ok"); }
-    else { el.classList.remove("ok"); el.classList.add("bad"); }
+    else {
+      el.classList.remove("ok"); el.classList.add("bad");
+      const hd = el.querySelectorAll(".h:not(.gr)")[e.hi]; if (hd) hd.classList.add("miss");   // la cabeza de la pieza fallada, en magenta
+    }
     let bb; try { bb = el.getBBox(); } catch (err) { return; }
     const cx = bb.x + bb.width / 2, key = Math.round(e.t * 48);
     let col = x.cols.get(key);
@@ -4157,7 +4163,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Otra vuelta sobre las mismas notas (con la canción): se borran las marcas, la cuenta sigue
   function examRewind(r) {
     const x = r.ex; if (!x) return;
-    x.ev.forEach((e) => { e.st = 0; if (e.el) e.el.classList.remove("ok", "bad"); });
+    x.ev.forEach((e) => { e.st = 0; if (e.el) { e.el.classList.remove("ok", "bad"); e.el.querySelectorAll(".h.miss").forEach((h) => h.classList.remove("miss")); } });
     x.cols.forEach((c) => c.t.remove()); x.cols.clear();
     x.next = 0; r.exP = null;   // hasta el siguiente fotograma no se sabe dónde va la tira
   }
