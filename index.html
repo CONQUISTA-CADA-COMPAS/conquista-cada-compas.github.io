@@ -604,7 +604,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .sv-close { border: 1.5px solid #cfd7e0; background: #fff; color: #15202b; border-radius: 8px; width: 34px; height: 34px; font-size: 20px; line-height: 1; flex: none; }
 .sv-close:hover { border-color: #ff0b5e; color: #ff0b5e; }
 .sv-sheet { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 16px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 10px 18px; align-content: start; }
-.sv-row { border: 2px solid transparent; border-radius: 8px; padding: 6px 8px 4px; cursor: pointer; background: none; text-align: left; color: inherit; font: inherit; }
+.sv-row { align-self: start; border: 2px solid transparent; border-radius: 8px; padding: 6px 8px 4px; cursor: pointer; background: none; text-align: left; color: inherit; font: inherit; }
 .sv-row:hover { background: #f1fbf8; }
 .sv-row.on { border-color: #00d49e; background: #eafbf6; }
 .sv-row .sv-l { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #5a6876; }
@@ -2567,6 +2567,13 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Cada compás: 4 tiempos × div casillas (div 2 = corcheas, div 3 = tresillos).
   // up (plica arriba): x = charles cerrado, o = charles abierto, c = crash, r = plato ride.  beats = tiempos por compás (4 si no se dice).  us (caja con plica arriba): S = caja, g = nota fantasma.
   // low (plica abajo): S = caja, B = bombo.  (hh = nombre antiguo de up.)
+  // Partitura de canción por partes (estrofa, estribillo…): cada parte es una «línea» con su nombre (lines.names)
+  function scParts(b, P) {
+    const L = P.map(([, a], i) => b.slice(a - 1, i + 1 < P.length ? P[i + 1][1] - 1 : b.length).map((x, j) => Object.assign({}, x, j === 0 ? { m: a } : {})));
+    L.names = P.map(([n, a], i) => `${n} · ${i + 1 < P.length && P[i + 1][1] - 1 > a ? `compases ${a}–${P[i + 1][1] - 1}` : i + 1 === P.length ? `compases ${a}–${b.length}` : `compás ${a}`}`);
+    L.short = P.map(([n]) => n);
+    return L;
+  }
   const SCORES = [
     { id: "when-you-were-young", owner: "Darío", title: "When You Were Young", sub: "The Killers · Jack Young · 116 compases", video: "0sZnzSgTaG4", div: 4, one: true, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo de Jack Young («How to Play»), compás a compás. Mismo formato que «All These Things».
@@ -2776,9 +2783,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         /* 76 */ { up: "c...c...o.o.o", us: "S...S...S.S.S", low: "..B...B.......B" },
         /* 77 */ { up: "c", low: "B" },
       ];
-      // 4 compases por línea (si al final sobra uno, va con los 4 anteriores)
-      const L = []; for (let i = 0, n; i < b.length; i += n) { n = b.length - i === 5 ? 5 : 4; L.push(b.slice(i, i + n).map((x, j) => Object.assign({}, x, j === 0 ? { m: i + 1 } : {}))); }
-      return L;
+      // por partes de la canción, con los nombres que pone el vídeo (compás en que empieza cada una)
+      return scParts(b, [["Cuenta", 1], ["Estrofa", 3], ["Pre-estribillo 1", 21], ["Estribillo 1", 37], ["Puente", 45], ["Pre-estribillo 2", 53], ["Estribillo 2", 61], ["Final", 69]]);
     })(),
       // 141 golpes por minuto exactos (240/141 s por compás); el compás 3 empieza en el segundo 6,59 (franja amarilla al capturar)
       bt: [3.186, 4.888, 6.59, 8.292, 9.994, 11.696, 13.399, 15.101, 16.803, 18.505, 20.207, 21.909, 23.611, 25.313, 27.016, 28.718, 30.42, 32.122, 33.824, 35.526, 37.228, 38.93, 40.633, 42.335, 44.037, 45.739, 47.441, 49.143, 50.845, 52.547, 54.25, 55.952, 57.654, 59.356, 61.058, 62.76, 64.462, 66.164, 67.867, 69.569, 71.271, 72.973, 74.675, 76.377, 78.079, 79.781, 81.484, 83.186, 84.888, 86.59, 88.292, 89.994, 91.696, 93.399, 95.101, 96.803, 98.505, 100.207, 101.909, 103.611, 105.313, 107.016, 108.718, 110.42, 112.122, 113.824, 115.526, 117.228, 118.93, 120.633, 122.335, 124.037, 125.739, 127.441, 129.143, 130.845, 132.547, 134.25] },
@@ -3262,13 +3268,37 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     sh.innerHTML = "";
     const list = [...sel].sort((a, b) => a - b).map((i) => i + 1);
     $("scAll").checked = sel.size === s.lines.length;
-    $("scInfo").textContent = !list.length ? "Marca al menos una línea para ensayar"
-      : isVid(s) ? (sel.size === s.lines.length ? "Se ensaya: la canción entera, con la música" : `Se ensaya: línea${list.length > 1 ? "s" : ""} ${list[0]}${list.length > 1 ? " a " + list[list.length - 1] : ""} · ${SC_REPS} veces, con la música`)
+    $("svFold").lastChild.textContent = s.lines.names ? "Partes de la canción" : "Líneas de la partitura";
+    $("scInfo").textContent = !list.length ? `Marca al menos una ${s.lines.names ? "parte" : "línea"} para ensayar`
+      : isVid(s) ? (sel.size === s.lines.length ? "Se ensaya: la canción entera, con la música"
+        : s.lines.short ? `Se ensaya: ${s.lines.short[list[0] - 1]}${list.length > 1 ? " a " + s.lines.short[list[list.length - 1] - 1] : ""} · ${SC_REPS} veces, con la música`
+        : `Se ensaya: línea${list.length > 1 ? "s" : ""} ${list[0]}${list.length > 1 ? " a " + list[list.length - 1] : ""} · ${SC_REPS} veces, con la música`)
       : `Se ensaya: línea${list.length > 1 ? "s" : ""} ${list.join(", ")} · ${SC_REPS} veces seguidas`;
     $("scBpmVal").value = scBpm(s);
     scLegend(s);
     const G = geoS(s);
-    s.lines.forEach((line, i) => {
+    s.lines.forEach((line0, i) => {
+      // las partes largas se dibujan en filas de 4 compases, una debajo de otra
+      if (s.lines.names && line0.length > 5) {
+        const rows = []; for (let k = 0; k < line0.length; k += 4) rows.push(line0.slice(k, k + 4));
+        const W = 62 + 4 * G.BAR + 14, RH = SVH - 6;
+        let g = "";
+        rows.forEach((line, k) => {
+          let r = svStaff(4, 62 + line.length * G.BAR - 4 + 14);
+          r += `<rect x="10" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/><rect x="17" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/>`;
+          r += svBar(49) + svBars(line.map((x, j) => (j === 0 && !x.m ? Object.assign({}, x, { m: line0[0].m + k * 4 }) : x)), 62, 0, `sh${i}r${k}`, G).svg + svBar(62 + line.length * G.BAR);
+          g += `<g transform="translate(0 ${k * RH})">${r}</g>`;
+        });
+        const row = document.createElement("button");
+        row.type = "button"; row.className = "sv-row" + (sel.has(i) ? " on" : "");
+        row.setAttribute("aria-pressed", sel.has(i));
+        row.innerHTML = `<span class="sv-l"><span class="box"></span></span><svg class="${musClass()}" viewBox="0 6 ${W} ${rows.length * RH}" aria-hidden="true">${g}</svg>`;
+        row.querySelector(".sv-l").append(s.lines.names[i]);
+        row.onclick = () => toggleLine(s, i);
+        sh.append(row);
+        return;
+      }
+      const line = line0;
       const ts = i === 0 && !s.plain, CL = ts ? 92 : 62, W = CL + line.length * G.BAR + 14;
       let g = svStaff(4, W - 4);
       g += `<rect x="10" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/><rect x="17" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/>`;
@@ -3279,7 +3309,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       row.type = "button"; row.className = "sv-row" + (sel.has(i) ? " on" : "");
       if (s.lines.length < 3) row.style.gridColumn = "1 / -1";   // pocas líneas: que se vean grandes
       row.setAttribute("aria-pressed", sel.has(i));
-      row.innerHTML = `<span class="sv-l"><span class="box"></span>Línea ${i + 1}</span><svg class="${musClass()}" viewBox="0 6 ${W} ${SVH - 6}" aria-hidden="true">${g}</svg>`;
+      row.innerHTML = `<span class="sv-l"><span class="box"></span></span><svg class="${musClass()}" viewBox="0 6 ${W} ${SVH - 6}" aria-hidden="true">${g}</svg>`;
+      row.querySelector(".sv-l").append(s.lines.names ? s.lines.names[i] : `Línea ${i + 1}`);
       row.onclick = () => toggleLine(s, i);
       sh.append(row);
     });
@@ -3387,7 +3418,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     for (let li = 0; li < lo; li++) bar0 += s.lines[li].length;
     for (let li = lo; li <= hi; li++) {
       const b = svBars(s.lines[li], x, t, `v${li}`, G), w = s.lines[li].length * G.BAR;
-      lbl += `<text class="lbl" x="${x + 6}" y="12">Línea ${li + 1}</text>`;
+      lbl += `<text class="lbl" x="${x + 6}" y="12">${s.lines.short ? s.lines.short[li] : `Línea ${li + 1}`}</text>`;
       svg += svStaff(x, x + w) + svBar(x, li === lo ? 1.4 : 2.6) + b.svg;
       events.push(...b.notes); x += w; t += s.lines[li].length * G.beats;
     }
@@ -3621,7 +3652,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const toggleScorePause = () => (scoreRun && scoreRun.waitSync ? syncNow() : scoreRun && scoreRun.paused ? resumeScore() : pauseScore());
   function readyScore() {
     if (!curScore()) return;
-    if (!scSel(curScore()).size) return toast("Marca al menos una línea para empezar el ensayo.");
+    if (!scSel(curScore()).size) return toast(`Marca al menos una ${curScore().lines.names ? "parte" : "línea"} para empezar el ensayo.`);
     if (running()) stopSession(true);
     if (songCounting || songPlaying) stopSong();
     if (!$("readyOverlay").hidden) $("readyCancel").click();
