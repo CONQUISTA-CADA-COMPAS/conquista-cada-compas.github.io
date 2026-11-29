@@ -573,6 +573,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .sv-lh-left { display: flex; align-items: center; gap: 6px; justify-self: start; }
 .sv-bandtitle { flex: none; align-self: flex-start; display: flex; align-items: center; gap: 8px; border: none; background: none; text-align: left; padding: 0 16px 10px; font-family: var(--display); font-weight: 800; font-size: 16px; color: #15202b; white-space: nowrap; }
 .sv-bandtitle:hover { color: #00a57a; }
+/* «Partitura completa» y, debajo, «Ensayar líneas» con «Deseleccionar líneas» en fino a su derecha */
+.sv-lh-left { flex-direction: column; align-items: flex-start !important; gap: 6px !important; margin-top: -4px; }
+.sv-lh-lines { display: flex; align-items: center; gap: 12px; }
+.sv-clear { border: none; background: none; padding: 0; font-size: 13px; font-weight: 400; color: #5a6876; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.sv-clear:hover { color: #00a57a; }
 .sv-bandtitle .chev { display: inline-block; width: 14px; font-size: 11px; color: #5a6876; transition: transform .15s; }
 .sv-lines:not(.folded) .sv-bandtitle .chev { transform: rotate(90deg); }
 .sv-lines.folded .sv-sheet { display: none; }
@@ -770,8 +775,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           </div>
         </div>
         <div class="sv-lines" id="svLines" hidden>
-          <div class="sv-linehead"><div class="sv-lh-left"><label class="sc-check sv-all"><input type="checkbox" id="scAll"> Partitura completa</label></div><div class="sv-legend" id="scLegend"></div><span class="sv-note sv-info" id="scInfo"></span></div>
-          <button class="sv-bandtitle" type="button" id="svFold" aria-expanded="true" title="Plegar las líneas"><span class="chev">▶</span>Líneas de la partitura</button>
+          <div class="sv-linehead"><div class="sv-lh-left"><label class="sc-check sv-all"><input type="checkbox" id="scAll"> Partitura completa</label><div class="sv-lh-lines"><label class="sc-check sv-all sv-lineson" title="Ensayar solo las líneas que marques"><input type="checkbox" id="scLinesOn"> Ensayar líneas</label><button class="sv-clear" type="button" id="scClearLines" hidden>Deseleccionar líneas</button></div></div><div class="sv-legend" id="scLegend"></div><span class="sv-note sv-info" id="scInfo"></span></div>
+          <button class="sv-bandtitle" type="button" id="svFold" aria-expanded="false" title="Desplegar las líneas"><span class="chev">▶</span>Líneas de la partitura</button>
           <div class="sv-sheet" id="svSheet"></div>
         </div>
       </div>
@@ -3044,8 +3049,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   scStore.rate = scStore.rate || {}; scStore.src = scStore.src || {}; scStore.blocked = scStore.blocked || {};
   const isVid = (s) => !!(s && s.video);
   function scSave() { scStore.opt = scOpt; try { localStorage.setItem(SCORE_KEY, JSON.stringify(scStore)); } catch (e) {} }
-  const scSelNow = {};   // líneas marcadas (no se recuerdan: al abrir, la partitura entera)
-  const scSel = (s) => new Set(scSelNow[s.id] || s.lines.map((_, i) => i));   // al abrir: la partitura entera
+  // Gonzalo: «Partitura completa» va aparte de las líneas. Con ella marcada se ensaya todo, estén como estén las líneas.
+  // Con la casilla de «Líneas de la partitura» (scLinesMode) se ensayan solo las líneas que se marquen a mano (al empezar, ninguna).
+  const scSelNow = {};   // líneas marcadas a mano (no se recuerdan)
+  const scLinesMode = {};   // ¿se ensayan líneas sueltas? (no: la partitura completa)
+  const scPick = (s) => new Set(scSelNow[s.id] || []);
+  const scSel = (s) => (scLinesMode[s.id] ? scPick(s) : new Set(s.lines.map((_, i) => i)));   // lo que se ensaya
   const scBpm = (s) => scStore.bpm[s.id] || s.bpm;
   let scoreOpen = null, scoreRun = null;
   const curScore = () => SCORES.find((s) => s.id === scoreOpen);
@@ -3307,28 +3316,33 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     });
   }
   function toggleLine(s, i) {
-    if (scoreRun) return;
-    const sel = scSel(s);
-    if (i === "all") { if (sel.size === s.lines.length) sel.clear(); else s.lines.forEach((_, k) => sel.add(k)); }
-    else if (sel.size === s.lines.length && s.lines.length > 1) { sel.clear(); sel.add(i); }   // con la partitura entera marcada, pinchar una línea deja solo esa
-    else if (sel.has(i)) sel.delete(i);
-    else sel.add(i);
-    scSelNow[s.id] = [...sel].sort((a, b) => a - b);
+    if (scoreRun) { renderSheet(); return; }
+    if (i === "all") { scLinesMode[s.id] = !$("scAll").checked; if (!scLinesMode[s.id]) scSelNow[s.id] = []; }   // «Partitura completa» (desmarca las líneas)
+    else if (i === "lines") { scLinesMode[s.id] = $("scLinesOn").checked; if (scLinesMode[s.id]) scSelNow[s.id] = []; if (scLinesMode[s.id] && scLinesOpen === false) { scLinesOpen = true; placeLines(); } }   // «Ensayar líneas»: se despliegan las líneas, sin ninguna marcada
+    else if (i === "clear") { scSelNow[s.id] = []; scLinesMode[s.id] = false; }   // «Deseleccionar líneas»
+    else {   // una línea: se marca o desmarca, y se pasa a ensayar líneas
+      const pick = scPick(s);
+      if (pick.has(i)) pick.delete(i); else pick.add(i);
+      scSelNow[s.id] = [...pick].sort((a, b) => a - b);
+      scLinesMode[s.id] = true;
+    }
     renderSheet();
   }
   // La hoja entera, en el sitio del vídeo
   function renderSheet() {
     const s = curScore(); if (!s) return;
-    const sel = scSel(s), sh = $("svSheet");
+    const sel = scSel(s), pick = scPick(s), lm = !!scLinesMode[s.id], sh = $("svSheet");
     $("svTitle").textContent = scTitle(s); $("svSub").textContent = s.sub;
     sh.innerHTML = "";
     const list = [...sel].sort((a, b) => a - b).map((i) => i + 1);
-    $("scAll").checked = sel.size === s.lines.length;
+    $("scAll").checked = !lm; $("scLinesOn").checked = lm; $("scClearLines").hidden = !lm;
+    $("svLines").classList.toggle("whole", !lm);
     $("svFold").lastChild.textContent = s.lines.names ? "Partes de la canción" : "Líneas de la partitura";
     $("scInfo").textContent = !list.length ? `Marca al menos una ${s.lines.names ? "parte" : "línea"} para ensayar`
       : isVid(s) ? (sel.size === s.lines.length ? "Se ensaya: la canción entera, con la música"
         : s.lines.short ? `Se ensaya: ${s.lines.short[list[0] - 1]}${list.length > 1 ? " a " + s.lines.short[list[list.length - 1] - 1] : ""} · ${SC_REPS} veces, con la música`
         : `Se ensaya: línea${list.length > 1 ? "s" : ""} ${list[0]}${list.length > 1 ? " a " + list[list.length - 1] : ""} · ${SC_REPS} veces, con la música`)
+      : !lm ? `Se ensaya: la partitura completa · ${SC_REPS} veces seguidas`
       : `Se ensaya: línea${list.length > 1 ? "s" : ""} ${list.join(", ")} · ${SC_REPS} veces seguidas`;
     $("scBpmVal").value = scBpm(s);
     scLegend(s);
@@ -3346,8 +3360,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           g += `<g transform="translate(0 ${k * RH})">${r}</g>`;
         });
         const row = document.createElement("button");
-        row.type = "button"; row.className = "sv-row" + (sel.has(i) ? " on" : "");
-        row.setAttribute("aria-pressed", sel.has(i));
+        row.type = "button"; row.className = "sv-row" + (pick.has(i) ? " on" : "");
+        row.setAttribute("aria-pressed", pick.has(i));
         row.innerHTML = `<span class="sv-l"><span class="box"></span></span><svg class="${musClass()}" viewBox="0 6 ${W} ${rows.length * RH}" aria-hidden="true">${g}</svg>`;
         row.querySelector(".sv-l").append(s.lines.names[i]);
         row.onclick = () => toggleLine(s, i);
@@ -3362,9 +3376,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       g += (s.plain ? svBar(CL - 13) : svBar(CL - 18, 3.6) + svBar(CL - 13) + svDots(CL - 7)) + svBars(line, CL, 0, `sh${i}`, G).svg
         + (s.plain ? svBar(W - 14) : svDots(W - 20) + svBar(W - 14) + svBar(W - 8, 3.6));
       const row = document.createElement("button");
-      row.type = "button"; row.className = "sv-row" + (sel.has(i) ? " on" : "");
+      row.type = "button"; row.className = "sv-row" + (pick.has(i) ? " on" : "");
       if (s.lines.length < 3) row.style.gridColumn = "1 / -1";   // pocas líneas: que se vean grandes
-      row.setAttribute("aria-pressed", sel.has(i));
+      row.setAttribute("aria-pressed", pick.has(i));
       row.innerHTML = `<span class="sv-l"><span class="box"></span></span><svg class="${musClass()}" viewBox="0 6 ${W} ${SVH - 6}" aria-hidden="true">${g}</svg>`;
       row.querySelector(".sv-l").append(s.lines.names ? s.lines.names[i] : `Línea ${i + 1}`);
       row.onclick = () => toggleLine(s, i);
@@ -3408,7 +3422,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (songCounting || songPlaying) stopSong();
     if (!$("readyOverlay").hidden) $("readyCancel").click();
     hideDone();
-    scoreOpen = id; delete scSelNow[id]; scLinesOpen = true; $("svAcc").hidden = true;
+    scoreOpen = id; delete scSelNow[id]; delete scLinesMode[id]; scLinesOpen = false; $("svAcc").hidden = true;   // las líneas, plegadas al abrir
     openSongs.clear(); renderLibrary();   // al abrir una partitura se pliegan las canciones
     $("scoreView").hidden = false; $("stage").classList.add("scoring");
     const sv = curScore(), vid = isVid(sv);
@@ -3427,7 +3441,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     scoreOpen = null; $("scoreView").hidden = true; $("stage").classList.remove("scoring"); placeLines();
     renderScores();
   }
-  let scoreRest = null, scLinesOpen = true;   // las líneas: siempre abiertas al abrir una partitura
+  let scoreRest = null, scLinesOpen = false;   // las líneas: plegadas al abrir una partitura (lo pidió Gonzalo)
   // La banda de líneas: dentro de la ventana de ensayo (ordenador, tablet) o suelta debajo (móvil)
   const scNarrow = window.matchMedia("(max-width: 980px)");
   function placeLines() {
@@ -3450,6 +3464,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     stage.style.setProperty("--sv-h", st.offsetHeight + "px");
   }
   $("scAll").onchange = () => { const s = curScore(); if (s) toggleLine(s, "all"); };
+  $("scLinesOn").onchange = () => { const s = curScore(); if (s) toggleLine(s, "lines"); };
+  $("scClearLines").onclick = () => { const s = curScore(); if (s) toggleLine(s, "clear"); };
 
   // La tira: las líneas elegidas, una tras otra, 10 veces
   function buildStrip() {
