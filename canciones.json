@@ -1,6 +1,6 @@
 {
  "app": "ensayo-en-bucle",
- "published": "2026-11-29T11:45:43.659Z",
+ "published": "2026-11-29T11:59:39.325Z",
  "drummers": [
   {
    "id": "n4u5pzcx",
@@ -243,5 +243,68 @@
   "song:9g2wgbzk:Yq0UTvjCMCI": 1793954349630,
   "song:n4u5pzcx:WYQYvnrMvDg": 1795710674807,
   "song:9ar14mgy:J49XSwU404Q": 1795446627012
+ },
+ "scores": {
+  "frags": {
+   "9ar14mgy:jerk-it-out": [],
+   "9ar14mgy:for-reasons-unknown": []
+  },
+  "fragsT": {},
+  "hist": {
+   "9ar14mgy:jerk-it-out": {},
+   "9ar14mgy:for-reasons-unknown": {
+    "all": [
+     {
+      "t": 1795953516471,
+      "acc": 83,
+      "good": 760,
+      "notes": 897,
+      "extra": 23,
+      "perf": 37,
+      "tol": "normal",
+      "off": 0.02,
+      "by": {
+       "Bombo": 71,
+       "Caja": 77,
+       "Charles": 94,
+       "Crash": 75,
+       "Tom alto": 29,
+       "Tom base": 90
+      }
+     }
+    ]
+   }
+  },
+  "order2": [
+   "for-reasons-unknown",
+   "jerk-it-out",
+   "when-you-were-young",
+   "all-these-things",
+   "biblia-6",
+   "joker-and-the-thief",
+   "biblia-5",
+   "ritmo-reto-grade-8",
+   "biblia-3",
+   "2-bar-beats-unit1"
+  ],
+  "orderT": 0,
+  "names": {},
+  "namesT": {},
+  "who": {},
+  "whoT": {},
+  "deleted": {},
+  "bpm": {
+   "ritmo-reto-grade-8": 70,
+   "biblia-3": 65,
+   "biblia-5": 60,
+   "biblia-6": 40
+  },
+  "bpmT": {},
+  "rate": {
+   "for-reasons-unknown": 1,
+   "all-these-things": 1
+  },
+  "rateT": {},
+  "brepN": {}
  }
 }
