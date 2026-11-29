@@ -3311,7 +3311,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (box.contains(scFragCtlEl)) scFragHome.append(scFragCtlEl);
     box.innerHTML = "";
     // La última partitura que se añade (la primera de SCORES) va SIEMPRE la primera; las demás, en el orden guardado
-    const pos = (s) => { if (s.id === SC_LATEST) return -1e9; const i = (scStore.order2 || []).indexOf(s.id); return i < 0 ? -1e6 + SCORES.indexOf(s) : i; };
+    // Orden: el que se haya puesto arrastrando manda. La última añadida (SC_LATEST) y las que aún no están en ese orden salen arriba.
+    const pos = (s) => { const i = (scStore.order2 || []).indexOf(s.id); return i >= 0 ? i : s.id === SC_LATEST ? -1e9 : -1e6 + SCORES.indexOf(s); };
     const list = SCORES.filter((s) => scVisible(s) && keep(s)).sort((a, b) => pos(a) - pos(b));
     if (!list.length) box.innerHTML = `<p class="lib-empty"></p>`, box.firstChild.textContent = emptyMsg;
     list.forEach((s) => {
