@@ -2196,6 +2196,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const set = new Set(ids), ordered = ids.map((id) => lib.songs.find((s) => s.id === id));
     let k = 0;
     lib.songs = lib.songs.map((s) => (set.has(s.id) ? ordered[k++] : s));
+    lib.songOrder = { keys: lib.songs.map(songKey), updated: Date.now() };   // el orden también viaja al sincronizar
     persist(); renderLibrary();
   }
   function enableSongDrag(box, apply = applySongOrder, sel = ".s-item", key = "song") {   // también sirve para las partituras y los compases
@@ -2314,6 +2315,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         fragments: s.fragments.map((f) => ({ id: f.id, name: f.name, start: f.start, end: f.end, updated: f.updated || 0, ...(f.aka ? { aka: f.aka } : {}) })) })),
     };
     if (withDeleted && lib.deleted) out.deleted = lib.deleted;
+    if (withDeleted && lib.songOrder) out.songOrder = lib.songOrder;
     return out;
   }
   function encode(obj) {
@@ -2488,6 +2490,15 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       }
     });
     dedupeFragments();
+    // orden de las canciones: gana el que se cambió más tarde
+    if (d.songOrder && Array.isArray(d.songOrder.keys) && (d.songOrder.updated || 0) > ((lib.songOrder && lib.songOrder.updated) || 0)) {
+      lib.songOrder = d.songOrder;
+      const pos = new Map(d.songOrder.keys.map((k, i) => [k, i]));
+      lib.songs = lib.songs.map((x, i) => [x, i]).sort((a, b) => {
+        const pa = pos.has(songKey(a[0])) ? pos.get(songKey(a[0])) : 1e6 + a[1], pb = pos.has(songKey(b[0])) ? pos.get(songKey(b[0])) : 1e6 + b[1];
+        return pa - pb;
+      }).map((x) => x[0]);
+    }
     persist(); renderDrummers(); renderLibrary();
     return r;
   }
@@ -2585,11 +2596,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         try {
           const bin = atob((info.content || "").replace(/\n/g, ""));
           const remote = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-          if (remote && remote.app === "ensayo-en-bucle") mergeLib(remote);
+          if (remote && remote.app === "ensayo-en-bucle") { mergeLib(remote); scSyncIn(remote.scores, remote.drummers); }
         } catch (e) {}
       }
       else if (cur.status !== 404) throw { msg: `GitHub no ha respondido bien (error ${cur.status}).` };
-      const data = { app: "ensayo-en-bucle", published: new Date().toISOString(), ...cleanLib(lib, true) };
+      const data = { app: "ensayo-en-bucle", published: new Date().toISOString(), ...cleanLib(lib, true), scores: scSyncOut() };
       // se firma como la app (no con el nombre y el correo de quien creó la llave: el repositorio es público)
       const sign = { name: "Conquista cada compás", email: "app@conquista-cada-compas.github.io" };
       const body = { message: "Sincronizar canciones desde la app", content: b64utf8(JSON.stringify(data, null, 1)), branch: "main", author: sign, committer: sign };
@@ -2656,6 +2667,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       }
       if (!d || d.app !== "ensayo-en-bucle") return;
       const txt = describe(mergeLib(d));
+      scSyncIn(d.scores, d.drummers);
       if (txt) toast(`Lista actualizada: ${txt}`);
     } catch (e) {}
   }
@@ -3199,6 +3211,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const scFragKey = (s) => (drummerId || "all") + ":" + s.id;
   const scFrags = (s) => scStore.frags[scFragKey(s)] || (scStore.frags[scFragKey(s)] = []);
   const scFragOn = {};   // compás guardado elegido en cada partitura (para resaltarlo)
+  ["fragsT", "namesT", "whoT", "bpmT", "rateT"].forEach((k) => { scStore[k] = scStore[k] || {}; });
+  const scFragTouch = (s) => { scStore.fragsT[scFragKey(s)] = Date.now(); };
   let scFragCtlClosed = false;   // el desplegable del compás elegido (Empezar ensayo + velocidad), plegado con su triangulito
   const scFragCtlEl = $("scFragCtl"), scFragHome = scFragCtlEl.parentElement;
   const scSel = (s) => (scLinesMode[s.id] ? scPick(s) : new Set(s.lines.map((_, i) => i)));   // lo que se ensaya
@@ -3429,7 +3443,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           });
           sel.onchange = () => {
             const v = sel.value; if (!v) return;
-            scStore.who[s.id] = v; scSave();
+            scStore.who[s.id] = v; scStore.whoT[s.id] = Date.now(); scSave();
             toast(v === "all" ? `«${scTitle(s)}» es ahora de ${scAllName()}` : `«${scTitle(s)}» es ahora solo de ${drummerName(v)}`);
             refreshScores();
           };
@@ -3465,7 +3479,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
             nb.onclick = pickFrag;
             row.querySelector(".f-chev").onclick = () => { if (isCur) { scFragCtlClosed = !scFragCtlClosed; renderScores(); } else pickFrag(); };
             const x = row.querySelector(".iconbtn");
-            x.onclick = () => askDelete(x, () => { const a = scFrags(s); a.splice(a.indexOf(f), 1); if (scFragOn[s.id] === f.id) delete scFragOn[s.id]; scSave(); renderScores(); });
+            x.onclick = () => askDelete(x, () => { const a = scFrags(s); a.splice(a.indexOf(f), 1); if (scFragOn[s.id] === f.id) delete scFragOn[s.id]; scFragTouch(s); scSave(); renderScores(); });
             fl.append(row);
             if (ctlOpen) { fl.append(scFragCtlEl); scFragCtlUpdate(); }   // Empezar ensayo + velocidad
           });
@@ -3473,7 +3487,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           if (frs.length > 1) enableSongDrag(fl, (ids) => {   // ordenar arrastrando (asa ⋮⋮) o con las flechas, como en las canciones
             const a = scFrags(s), byId = new Map(a.map((f) => [f.id, f]));
             const next = [...ids.map((id) => byId.get(id)).filter(Boolean), ...a.filter((f) => !ids.includes(f.id))];
-            a.splice(0, a.length, ...next); scSave(); renderScores();
+            a.splice(0, a.length, ...next); scFragTouch(s); scSave(); renderScores();
           }, ".f-row", "frag");
         }
         item.append(body);
@@ -3482,7 +3496,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     });
     if (list.length > 1) enableSongDrag(box, (ids) => {
       const rest = (scStore.order2 || []).concat(SCORES.map((x) => x.id)).filter((id, i, a) => !ids.includes(id) && a.indexOf(id) === i);
-      scStore.order2 = ids.concat(rest); scSave(); renderScores();
+      scStore.order2 = ids.concat(rest); scStore.orderT = Date.now(); scSave(); renderScores();
     });
   }
   function scRename(item, s) {
@@ -3498,7 +3512,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       e.preventDefault();
       const name = input.value.trim();
       if (!name) return toast("Escribe un nombre para la partitura.");
-      if (name !== scTitle(s)) { if (name === s.title) delete scStore.names[s.id]; else scStore.names[s.id] = name; scSave(); toast("Nombre cambiado"); }
+      if (name !== scTitle(s)) { if (name === s.title) delete scStore.names[s.id]; else scStore.names[s.id] = name; scStore.namesT[s.id] = Date.now(); scSave(); toast("Nombre cambiado"); }
       done();
     });
   }
@@ -3751,7 +3765,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (!f) return toast("Elige primero en la lista el compás guardado que quieres cambiar.");
     const lines = [...scPick(s)].sort((a, b) => a - b);
     if (!scLinesMode[s.id] || !lines.length) return toast("Marca las líneas nuevas (con «Ensayar líneas») y vuelve a pulsar «Actualizar».");
-    f.lines = lines; f.updated = Date.now(); scSave(); renderScores();
+    f.lines = lines; f.updated = Date.now(); scFragTouch(s); scSave(); renderScores();
     toast(`«${f.name}» actualizado: línea${lines.length > 1 ? "s" : ""} ${lines.map((i) => i + 1).join(", ")}`);
   };
   $("scSaveCancel").onclick = scSaveClose;
@@ -3763,7 +3777,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (!name) return toast("Escribe un nombre para los compases.");
     const lines = [...scPick(s)].sort((a, b) => a - b);
     const f = { id: uid(), name, lines, updated: Date.now() };
-    scFrags(s).push(f); scFragOn[s.id] = f.id; scSave(); scSaveClose(); renderScores();
+    scFrags(s).push(f); scFragOn[s.id] = f.id; scFragTouch(s); scSave(); scSaveClose(); renderScores();
     toast(`«${name}» guardado en Compases guardados`);
   });
 
@@ -4153,6 +4167,51 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     return [`Acierto: ${pc(x.good)} % · ${x.good} de ${x.good + x.miss} notas` + (x.extra ? ` · ${x.extra} ${x.extra === 1 ? "golpe" : "golpes"} de más` : "") + lvl,
       `Perfectos ${pc(pf)} % · Buenos ${pc(x.good - pf)} % · Fallos ${pc(x.miss + x.extra)} %`, pieces + lag];
   }
+  // ---------- Sincronizar también las partituras ----------
+  // Va en canciones.json como «scores»: compases guardados e historial de cada baterista, orden, nombres, dueños, borradas y velocidades.
+  // Al juntar gana lo más nuevo (marcas de tiempo …T); el historial se suma (no se pierde ningún ensayo).
+  function scSyncOut() {
+    const pick = (k) => scStore[k] || {};
+    return { frags: pick("frags"), fragsT: pick("fragsT"), hist: pick("hist"), order2: scStore.order2 || [], orderT: scStore.orderT || 0,
+      names: pick("names"), namesT: pick("namesT"), who: pick("who"), whoT: pick("whoT"), deleted: pick("deleted"),
+      bpm: pick("bpm"), bpmT: pick("bpmT"), rate: pick("rate"), rateT: pick("rateT"), brepN: scStore.brepN || {} };
+  }
+  function scSyncIn(d, drummers) {
+    if (!d || typeof d !== "object") return;
+    // los bateristas del otro aparato pueden tener otro id: se reconocen por el nombre
+    const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const idMap = {};
+    (drummers || []).forEach((rd) => { const ld = lib.drummers.find((x) => x.id === rd.id) || lib.drummers.find((x) => fold(x.name) === fold(rd.name) || (x.aka || []).includes(rd.id)); if (ld) idMap[rd.id] = ld.id; });
+    const mapKey = (k) => { const i = k.indexOf(":"); const who = k.slice(0, i); return (idMap[who] || who) + k.slice(i); };
+    // compases guardados: cada baterista+partitura entero, gana el más nuevo
+    Object.keys(d.frags || {}).forEach((rk) => {
+      const k = mapKey(rk), rt = (d.fragsT || {})[rk] || 0;
+      if (rt > (scStore.fragsT[k] || 0)) { scStore.frags[k] = (d.frags[rk] || []).map((f) => ({ ...f, lines: (f.lines || []).slice() })); scStore.fragsT[k] = rt; }
+    });
+    // historial: se suman los ensayos de los dos lados (sin repetir)
+    scStore.hist = scStore.hist || {};
+    Object.keys(d.hist || {}).forEach((rk) => {
+      const k = mapKey(rk), mine = scStore.hist[k] || (scStore.hist[k] = {});
+      Object.keys(d.hist[rk] || {}).forEach((w) => {
+        const have = new Set((mine[w] || []).map((e) => e.t));
+        const all = (mine[w] || []).concat((d.hist[rk][w] || []).filter((e) => !have.has(e.t)));
+        all.sort((a, b) => b.t - a.t); mine[w] = all.slice(0, 500);
+      });
+    });
+    if ((d.orderT || 0) > (scStore.orderT || 0)) { scStore.order2 = (d.order2 || []).slice(); scStore.orderT = d.orderT; }
+    // por partitura: nombre, dueño, velocidades
+    [["names", "namesT"], ["who", "whoT"], ["bpm", "bpmT"], ["rate", "rateT"]].forEach(([k, kt]) => {
+      Object.keys(d[kt] || {}).forEach((id) => {
+        if ((d[kt][id] || 0) > (scStore[kt][id] || 0)) {
+          scStore[kt][id] = d[kt][id];
+          if (d[k] && id in d[k]) scStore[k][id] = k === "who" && idMap[d[k][id]] ? idMap[d[k][id]] : d[k][id]; else delete scStore[k][id];
+        }
+      });
+    });
+    Object.keys(d.deleted || {}).forEach((id) => { if ((d.deleted[id] || 0) > (scStore.deleted[id] || 0)) scStore.deleted[id] = d.deleted[id]; });
+    scStore.brepN = Object.assign({}, d.brepN || {}, scStore.brepN || {});
+    scSave(); refreshScores(); if (scoreOpen) { renderSheet(); scHistRender(); }
+  }
   // Historial de ensayos: cada vez que sale «¡Ensayo completado!» se apunta lo mismo en texto (por baterista y partitura)
   scStore.hist = scStore.hist || {};
   const scHistKey = (s) => (drummerId || "all") + ":" + s.id;
@@ -4394,7 +4453,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   }
   $("scRate").onchange = () => {
     const s = curScore(); if (!s) return;
-    scStore.rate[s.id] = +$("scRate").value; scSave();
+    scStore.rate[s.id] = +$("scRate").value; scStore.rateT[s.id] = Date.now(); scSave();
     const r = scoreRun;
     if (r && r.vid && r.mode === "vid") { r.rate = +$("scRate").value; r.offs = null; try { player.setPlaybackRate(r.rate); } catch (e) {} }
     else if (r && r.vid && r.started) { const est = r.c0 + (audioCtx.currentTime - r.a0) * r.rate; r.c0 = est; r.a0 = audioCtx.currentTime; r.rate = +$("scRate").value; }
@@ -4416,7 +4475,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Velocidad: − / + y Tap (tocar al ritmo)
   function setScoreBpm(v) {
     const s = curScore(); if (!s) return;
-    scStore.bpm[s.id] = Math.max(40, Math.min(200, Math.round(v))); scSave();
+    scStore.bpm[s.id] = Math.max(40, Math.min(200, Math.round(v))); scStore.bpmT[s.id] = Date.now(); scSave();
     $("scBpmVal").value = scBpm(s);
   }
   // Escribir la velocidad con el teclado: se aplica con Intro o al salir de la casilla
