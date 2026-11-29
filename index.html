@@ -620,6 +620,32 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .sv-rep { font-family: var(--display); font-weight: 800; font-size: clamp(15px, 1.8vw, 22px); color: #ff0b5e; white-space: nowrap; }
 .sv-close { border: 1.5px solid #cfd7e0; background: #fff; color: #15202b; border-radius: 8px; width: 34px; height: 34px; font-size: 20px; line-height: 1; flex: none; }
 .sv-close:hover { border-color: #ff0b5e; color: #ff0b5e; }
+/* Historial de ensayos (debajo de «Líneas de la partitura») */
+.sv-hist { flex: none; border-top: 1px solid #e3e8ed; padding-top: 10px; }
+.sv-hist .sv-bandtitle { padding-bottom: 8px; }
+.sv-hist.open .sv-bandtitle .chev { transform: rotate(90deg); }
+.sv-histbody { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; font-size: 13px; color: #15202b; }
+.sv-lines.out .sv-histbody { max-height: none; overflow: visible; }
+.hs-head { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hs-head .hs-chev { border: none; background: none; padding: 0 2px; color: #5a6876; font-size: 11px; width: 18px; }
+.hs-head .hs-chev .chev { display: inline-block; transition: transform .15s; }
+.hs-head.open .hs-chev .chev { transform: rotate(90deg); }
+.hs-name { font-weight: 800; font-size: 14px; }
+.hs-sub .hs-name { font-weight: 700; font-size: 13px; }
+.hs-sub { padding-left: 26px; }
+.hs-check { appearance: none; -webkit-appearance: none; margin: 0 0 0 4px; flex: none; width: 16px; height: 16px; border: 2px solid #5a6876; border-radius: 4px; background: #fff center / 11px no-repeat; cursor: pointer; }
+.hs-check:checked { background-color: #00d49e; border-color: #00d49e; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.6L10 3.4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.hs-n { font-family: var(--mono); font-size: 11px; color: #5a6876; }
+.hs-rows { margin: 2px 0 8px 26px; display: flex; flex-direction: column; gap: 2px; }
+.hs-sub .hs-rows { margin-left: 26px; }
+.hs-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 8px; border-radius: 6px; background: #f3f6f8; }
+.hs-row b { color: #00a57a; }
+.hs-row .hs-sep { color: #9aa7b3; margin: 0 6px; }
+.hs-row .hs-date { color: #5a6876; }
+.hs-pages { display: flex; gap: 14px; align-items: center; margin-top: 2px; color: #5a6876; font-size: 12px; }
+.hs-pages button { border: none; background: none; padding: 0; font-size: 12px; color: #5a6876; text-decoration: underline; cursor: pointer; }
+.hs-pages button:hover { color: #00a57a; }
+.hs-empty { color: #5a6876; margin: 2px 0 6px; }
 .sv-sheet { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 16px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 10px 18px; align-content: start; }
 .sv-row { align-self: start; border: 2px solid transparent; border-radius: 8px; padding: 6px 8px 4px; cursor: pointer; background: none; text-align: left; color: inherit; font: inherit; }
 .sv-row:hover { background: #f1fbf8; }
@@ -794,6 +820,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
             </form>
           </div>
           <div class="sv-sheet" id="svSheet"></div>
+          <div class="sv-hist" id="svHist">
+            <button class="sv-bandtitle" type="button" id="svHistFold" aria-expanded="false"><span class="chev">▶</span>Historial de ensayos</button>
+            <div class="sv-histbody" id="svHistBody" hidden></div>
+          </div>
         </div>
       </div>
       <div class="countin" id="countin" hidden></div>
@@ -3493,6 +3523,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (!$("readyOverlay").hidden) $("readyCancel").click();
     hideDone();
     scSaveClose(); delete scFragOn[id]; scFragCtlClosed = false;
+    scHistOpen = false; scHistSongOpen = true; for (const k in scHistShow) delete scHistShow[k]; for (const k in scHistPage) delete scHistPage[k];
     scoreOpen = id; delete scSelNow[id]; delete scLinesMode[id]; scLinesOpen = false; $("svAcc").hidden = true;   // las líneas, plegadas al abrir
     openSongs.clear(); renderLibrary();   // al abrir una partitura se pliegan las canciones
     $("scoreView").hidden = false; $("stage").classList.add("scoring");
@@ -3501,7 +3532,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     $("scDrums").checked = vid ? scOpt.vdrums : scOpt.drums;
     if (vid) $("scRate").value = String(scStore.rate[sv.id] || 1);
     $("scSrcGrp").hidden = !vid; if (vid) setSrcUI(sv);
-    placeLines(); renderScores(); renderSheet(); scOverlayBox();
+    placeLines(); renderScores(); renderSheet(); scHistRender(); scOverlayBox();
     // en el móvil (o con la columna oculta) la ventana de ensayo está arriba: se sube hasta ella
     if (window.matchMedia("(max-width: 980px)").matches || document.querySelector("main").classList.contains("wide")) $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -3563,6 +3594,64 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (isVid(s)) { $("scRate").value = String(r); $("scRate").onchange(); }
     else setScoreBpm(s.bpm * r);
   });
+  // Historial: desplegable con el nombre de la partitura (y su casilla para ver su historial); dentro, los compases guardados ensayados
+  let scHistOpen = false, scHistSongOpen = true;
+  const scHistShow = {}, scHistPage = {};
+  const HS_PAGE = 10;
+  const fmtSec = (v) => String(Math.abs(v)).replace(".", ",");
+  function scHistLine(e) {
+    const d = new Date(e.t), date = d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    const what = e.lines ? `Líneas ${e.lines.map((i) => i + 1).join(", ")} · ` : "";
+    if (e.acc == null) return { html: `${what}Ensayo completado, sin la batería conectada (sin nota)<span class="hs-sep">|</span><span class="hs-date"></span>`, date, text: `${what}Ensayo completado, sin la batería conectada | ${date}` };
+    const lag = Math.abs(e.off || 0) >= 0.02 ? ` · golpes ${fmtSec(e.off)} s ${e.off > 0 ? "tarde" : "pronto"}` : "";
+    const pieces = Object.entries(e.by || {}).map(([k, v]) => `${k} ${v} %`).join(" · ");
+    const head = `${what}Acierto ${e.acc} % (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}`;
+    return { html: `${what}<b>Acierto ${e.acc} %</b> (${e.good} de ${e.notes} notas${e.extra ? `, ${e.extra} ${e.extra === 1 ? "golpe" : "golpes"} de más` : ""})${lag}${pieces ? `<span class="hs-sep">|</span>${pieces}` : ""}<span class="hs-sep">|</span><span class="hs-date"></span>`,
+      date, text: `${head}${pieces ? " | " + pieces : ""} | ${date}` };
+  }
+  function scHistBlock(key, name, list, sub) {
+    const box = document.createElement("div"); if (sub) box.className = "hs-sub";
+    const head = document.createElement("div"); head.className = "hs-head";
+    if (!sub) { head.classList.toggle("open", scHistSongOpen); head.innerHTML = `<button class="hs-chev" type="button" aria-label="Mostrar u ocultar los compases guardados"><span class="chev">▶</span></button>`; head.querySelector(".hs-chev").onclick = () => { scHistSongOpen = !scHistSongOpen; scHistRender(); }; }
+    const nm = document.createElement("span"); nm.className = "hs-name"; nm.textContent = name; head.append(nm);
+    const ck = document.createElement("input"); ck.type = "checkbox"; ck.className = "hs-check"; ck.checked = !!scHistShow[key];
+    ck.title = "Ver el historial"; ck.setAttribute("aria-label", `Ver el historial de ${name}`);
+    ck.onchange = () => { scHistShow[key] = ck.checked; scHistRender(); };
+    head.append(ck);
+    const n = document.createElement("span"); n.className = "hs-n"; n.textContent = list.length ? `${list.length} ${list.length === 1 ? "ensayo" : "ensayos"}` : "sin ensayos todavía"; head.append(n);
+    box.append(head);
+    if (scHistShow[key]) {
+      const rows = document.createElement("div"); rows.className = "hs-rows";
+      if (!list.length) rows.innerHTML = `<p class="hs-empty">Todavía no hay ensayos completados.</p>`;
+      const pages = Math.max(1, Math.ceil(list.length / HS_PAGE)), pg = Math.min(scHistPage[key] || 0, pages - 1);
+      list.slice(pg * HS_PAGE, pg * HS_PAGE + HS_PAGE).forEach((e) => {
+        const L = scHistLine(e), row = document.createElement("div"); row.className = "hs-row";
+        row.innerHTML = L.html; row.querySelector(".hs-date").textContent = L.date; row.title = L.text;
+        rows.append(row);
+      });
+      if (pages > 1) {
+        const nav = document.createElement("div"); nav.className = "hs-pages";
+        if (pg > 0) { const b = document.createElement("button"); b.type = "button"; b.textContent = "‹ Página anterior"; b.onclick = () => { scHistPage[key] = pg - 1; scHistRender(); }; nav.append(b); }
+        const lab = document.createElement("span"); lab.textContent = `Página ${pg + 1} de ${pages}`; nav.append(lab);
+        if (pg < pages - 1) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Página siguiente ›"; b.onclick = () => { scHistPage[key] = pg + 1; scHistRender(); }; nav.append(b); }
+        rows.append(nav);
+      }
+      box.append(rows);
+    }
+    return box;
+  }
+  function scHistRender() {
+    const s = curScore(), body = $("svHistBody"); if (!s || !body) return;
+    $("svHist").classList.toggle("open", scHistOpen); $("svHistFold").setAttribute("aria-expanded", String(scHistOpen));
+    body.hidden = !scHistOpen; if (!scHistOpen) return;
+    const h = scHistOf(s); body.innerHTML = "";
+    body.append(scHistBlock("all", scTitle(s), h.all || [], false));
+    if (scHistSongOpen) {
+      scFrags(s).filter((f) => (h[f.id] || []).length).forEach((f) => body.append(scHistBlock(f.id, f.name, h[f.id], true)));
+      if ((h.lines || []).length) body.append(scHistBlock("lines", "Otras líneas (sin guardar como compases)", h.lines, true));
+    }
+  }
+  $("svHistFold").onclick = () => { scHistOpen = !scHistOpen; scHistRender(); };
   const scSaveClose = () => { $("scSaveForm").hidden = true; $("scSaveLines").hidden = false; $("scUpdLines").hidden = false; };
   // «Actualizar compás guardado seleccionado»: el compás guardado elegido pasa a tener las líneas marcadas ahora
   $("scUpdLines").onclick = () => {
@@ -3963,6 +4052,27 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const pieces = Object.keys(EX_NAME).filter((c) => x.by[c]).map((c) => `${EX_NAME[c]} ${Math.round((100 * x.by[c][0]) / (x.by[c][0] + x.by[c][1]))} %`).join(" · ");
     return [`Acierto: ${Math.round((100 * x.good) / n)} % · ${x.good} de ${x.good + x.miss} notas` + (x.extra ? ` · ${x.extra} ${x.extra === 1 ? "golpe" : "golpes"} de más` : ""), pieces + lag];
   }
+  // Historial de ensayos: cada vez que sale «¡Ensayo completado!» se apunta lo mismo en texto (por baterista y partitura)
+  scStore.hist = scStore.hist || {};
+  const scHistKey = (s) => (drummerId || "all") + ":" + s.id;
+  const scHistOf = (s) => scStore.hist[scHistKey(s)] || (scStore.hist[scHistKey(s)] = {});
+  function scHistRecord() {
+    const r = scoreRun, s = curScore(); if (!r || !s) return;
+    const lm = !!scLinesMode[s.id], pick = [...scPick(s)].sort((a, b) => a - b);
+    const f = lm && scFrags(s).find((y) => y.id === scFragOn[s.id] && y.lines.join() === pick.join());
+    const which = !lm ? "all" : f ? f.id : "lines";
+    const e = { t: Date.now() };
+    if (which === "lines") e.lines = pick;
+    const x = r.ex;
+    if (x && x.good + x.miss + x.extra) {
+      const n = x.good + x.miss + x.extra;
+      e.acc = Math.round((100 * x.good) / n); e.good = x.good; e.notes = x.good + x.miss; e.extra = x.extra;
+      e.off = Math.round(x.off * 100) / 100;
+      e.by = {}; Object.keys(EX_NAME).filter((c) => x.by[c]).forEach((c) => { e.by[EX_NAME[c]] = Math.round((100 * x.by[c][0]) / (x.by[c][0] + x.by[c][1])); });
+    }
+    const h = scHistOf(s); (h[which] = h[which] || []).unshift(e); h[which].length = Math.min(h[which].length, 500);
+    scSave(); scHistRender();
+  }
   function examStop(r) {
     if (!r || !r.ex) return;
     midiListeners.delete(r.ex.fn);
@@ -4019,7 +4129,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       if (el) { el.classList.add("now"); setTimeout(() => el.classList.remove("now"), Math.max(140, (r.e / r.div) * 600)); }
       r.hi++;
     }
-    if (T >= r.total + 0.5) { const sum = examSummary(); stopScore(); showDone(sum); return; }
+    if (T >= r.total + 0.5) { const sum = examSummary(); scHistRecord(); stopScore(); showDone(sum); return; }
     r.raf = requestAnimationFrame(scFrame);
   }
   function stopScore() {
@@ -4177,7 +4287,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         const back = Math.max(0, vidTime(r.s, r.startB) - 3 * r.beat);
         if (r.mode === "vid") { player.seekTo(back, true); r.lastCt = back; r.lastNow = now; r.offs = null; r.guard = { to: back, until: now + 1200 }; }
         else { r.c0 = back; r.a0 = audioCtx.currentTime; }
-      } else { const sum = examSummary(); stopScore(); showDone(sum); }
+      } else { const sum = examSummary(); scHistRecord(); stopScore(); showDone(sum); }
     }
   }
   $("scRate").onchange = () => {
