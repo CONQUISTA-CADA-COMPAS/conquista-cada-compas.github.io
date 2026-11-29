@@ -639,6 +639,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .scorepanel .lib { gap: 2px; margin-inline: -6px; padding-inline: 6px; }
 /* Capturar la partitura de un vídeo */
 .capopen { align-self: flex-start; font-size: 13px; }
+/* «Aplicación conectada con la batería ✓» bajo la última canción con partitura y bajo la última partitura */
+.midiok { margin: -4px 0 0 40px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.midiok.on { color: var(--accent-ink); font-weight: 700; }
+.midiok .ck { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; line-height: 1; }
 .midistatus { margin: 0; font-size: 13px; }
 .midihits { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .midihits:empty { display: none; }
@@ -835,7 +839,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       </form>
       <div class="songssec" id="songsSec">
       <h3 class="subh">Canciones con partitura</h3>
-      <div class="scorepanel songscores"><div class="lib" id="songScoreList"></div></div>
+      <div class="scorepanel songscores"><div class="lib" id="songScoreList"></div><p class="midiok" id="midiOkSongs" hidden></p></div>
       <h3 class="subh">Canciones sin partitura</h3>
       <div class="tabs" role="tablist" aria-label="Mis canciones">
         <button class="tab on" type="button" role="tab" data-tab="saved" aria-selected="true">Canciones guardadas <span class="tc" id="tcSaved"></span></button>
@@ -843,33 +847,34 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       </div>
       <input type="search" class="libsearch" id="libSearch" placeholder="Buscar canción…" aria-label="Buscar canción" hidden>
       <div class="lib" id="library"></div>
+      <button class="linkbtn capopen" type="button" id="capOpen">📷 Capturar la partitura de un vídeo</button>
+      <div class="capbox" id="capBox" hidden>
+        <ol class="capsteps">
+          <li>Carga arriba el vídeo, con el enlace o con «Buscar».</li>
+          <li>Pulsa «Empezar captura». Chrome te pregunta qué compartir: elige <b>esta pestaña</b> y pulsa «Compartir».</li>
+          <li>El vídeo empieza solo desde el principio. Hasta que acabe, no pases el ratón por encima del vídeo ni cambies de pestaña.</li>
+          <li>Al terminar, pulsa «Descargar el archivo» y mándaselo a Claude por el chat.</li>
+        </ol>
+        <div class="row capbtns">
+          <button class="btn primary small" type="button" id="capStart">Empezar captura</button>
+          <button class="btn small capstop" type="button" id="capStop" hidden>■ Terminar</button>
+          <button class="btn small ghost" type="button" id="capClose">Cerrar</button>
+        </div>
+        <p class="note capstatus" id="capStatus" aria-live="polite"></p>
+        <canvas class="cappreview" id="capPreview" hidden></canvas>
+        <div class="cappages" id="capPages"></div>
+        <button class="btn primary small" type="button" id="capSave" hidden>Descargar el archivo</button>
+      </div>
       </div>
       <div class="scorepanel" id="scorePanel" hidden>
         <div class="lib" id="scoreList"></div>
-        <button class="linkbtn capopen" type="button" id="midiOpen">🥁 Probar mi batería electrónica</button>
+        <p class="midiok" id="midiOkScores" hidden></p>
+        <button class="linkbtn capopen" type="button" id="midiOpen" hidden>🥁 Probar mi batería electrónica</button>
         <div class="capbox" id="midiBox" hidden>
           <p class="note midistatus" id="midiStatus">Con la batería conectada por USB, pulsa «Conectar» y Chrome te pedirá permiso.</p>
           <div class="row capbtns"><button class="btn primary small" type="button" id="midiGo">Conectar</button><button class="btn small ghost" type="button" id="midiClear">Vaciar lista</button><button class="btn small ghost" type="button" id="midiClose">Cerrar</button></div>
           <p class="note midipedal" id="midiPedal" hidden></p>
           <div class="midihits" id="midiHits"></div>
-        </div>
-        <button class="linkbtn capopen" type="button" id="capOpen">📷 Capturar la partitura de un vídeo</button>
-        <div class="capbox" id="capBox" hidden>
-          <ol class="capsteps">
-            <li>Carga arriba el vídeo, con el enlace o con «Buscar».</li>
-            <li>Pulsa «Empezar captura». Chrome te pregunta qué compartir: elige <b>esta pestaña</b> y pulsa «Compartir».</li>
-            <li>El vídeo empieza solo desde el principio. Hasta que acabe, no pases el ratón por encima del vídeo ni cambies de pestaña.</li>
-            <li>Al terminar, pulsa «Descargar el archivo» y mándaselo a Claude por el chat.</li>
-          </ol>
-          <div class="row capbtns">
-            <button class="btn primary small" type="button" id="capStart">Empezar captura</button>
-            <button class="btn small capstop" type="button" id="capStop" hidden>■ Terminar</button>
-            <button class="btn small ghost" type="button" id="capClose">Cerrar</button>
-          </div>
-          <p class="note capstatus" id="capStatus" aria-live="polite"></p>
-          <canvas class="cappreview" id="capPreview" hidden></canvas>
-          <div class="cappages" id="capPages"></div>
-          <button class="btn primary small" type="button" id="capSave" hidden>Descargar el archivo</button>
         </div>
       </div>
     </div>
@@ -4254,7 +4259,18 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     midiWire(); midiAccess.onstatechange = () => { midiWire(); midiShowInputs(); };
     midiShowInputs(); return true;
   }
+  // Frase bajo las listas de partituras: si la app está conectada con la batería (con un check verde)
+  function midiBadge() {
+    const ok = !!(midiAccess && midiAccess.inputs.size), can = !!navigator.requestMIDIAccess;
+    ["midiOkSongs", "midiOkScores"].forEach((id) => {
+      const el = $(id); if (!el) return;
+      el.hidden = !can; el.classList.toggle("on", ok);
+      el.innerHTML = ok ? `<span class="ck" aria-hidden="true">✓</span>Aplicación conectada con la batería` : "Aplicación sin conectar con la batería";
+    });
+  }
+  midiBadge();
   function midiShowInputs() {
+    midiBadge();
     const names = [...midiAccess.inputs.values()].map((i) => i.name);
     $("midiStatus").innerHTML = names.length ? `Conectada: <b></b>. Golpea cada pad y mira qué pieza sale.` : "Chrome no ve ninguna batería. Comprueba el cable USB y que el módulo esté encendido.";
     if (names.length) $("midiStatus").querySelector("b").textContent = names.join(", ");
