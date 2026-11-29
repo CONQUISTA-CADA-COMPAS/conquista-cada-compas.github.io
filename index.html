@@ -2832,8 +2832,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         /* 76 */ { up: "c...c...o.o.o", us: "S...S...S.S.S", low: "..B...B.......B" },
         /* 77 */ { up: "c", low: "B" },
       ];
-      // por partes de la canción, con los nombres que pone el vídeo (compás en que empieza cada una)
-      return scParts(b, [["Cuenta", 1], ["Estrofa", 3], ["Pre-estribillo 1", 21], ["Estribillo 1", 37], ["Puente", 45], ["Pre-estribillo 2", 53], ["Estribillo 2", 61], ["Final", 69]]);
+      // 4 compases por línea (si al final sobra uno, va con los 4 anteriores)
+      const L = []; for (let i = 0, n; i < b.length; i += n) { n = b.length - i === 5 ? 5 : 4; L.push(b.slice(i, i + n).map((x, j) => Object.assign({}, x, j === 0 ? { m: i + 1 } : {}))); }
+      return L;
     })(),
       // 141 golpes por minuto exactos (240/141 s por compás); el compás 3 empieza en el segundo 6,59 (franja amarilla al capturar)
       bt: [3.186, 4.888, 6.59, 8.292, 9.994, 11.696, 13.399, 15.101, 16.803, 18.505, 20.207, 21.909, 23.611, 25.313, 27.016, 28.718, 30.42, 32.122, 33.824, 35.526, 37.228, 38.93, 40.633, 42.335, 44.037, 45.739, 47.441, 49.143, 50.845, 52.547, 54.25, 55.952, 57.654, 59.356, 61.058, 62.76, 64.462, 66.164, 67.867, 69.569, 71.271, 72.973, 74.675, 76.377, 78.079, 79.781, 81.484, 83.186, 84.888, 86.59, 88.292, 89.994, 91.696, 93.399, 95.101, 96.803, 98.505, 100.207, 101.909, 103.611, 105.313, 107.016, 108.718, 110.42, 112.122, 113.824, 115.526, 117.228, 118.93, 120.633, 122.335, 124.037, 125.739, 127.441, 129.143, 130.845, 132.547, 134.25] },
