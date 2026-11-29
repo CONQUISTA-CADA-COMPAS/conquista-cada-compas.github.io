@@ -639,6 +639,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .scorepanel .lib { gap: 2px; margin-inline: -6px; padding-inline: 6px; }
 /* Capturar la partitura de un vídeo */
 .capopen { align-self: flex-start; font-size: 13px; }
+.capsel { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.capsel select { width: 100%; font-size: 13px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); }
 /* «Aplicación conectada con la batería ✓» bajo la última canción con partitura y bajo la última partitura */
 .midiok { margin: -4px 0 0 40px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .midiok.on { color: var(--accent-ink); font-weight: 700; }
@@ -849,6 +851,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       <div class="lib" id="library"></div>
       <button class="linkbtn capopen" type="button" id="capOpen">📷 Capturar la partitura de un vídeo</button>
       <div class="capbox" id="capBox" hidden>
+        <label class="capsel"><span class="label">Tipo de vídeo</span>
+          <select id="capStyle" aria-label="Tipo de vídeo que se va a capturar">
+            <option value="">Que lo reconozca solo</option>
+            <option value="jy">Jack Young (compás en amarillo)</option>
+            <option value="band">Drumschool Vriesema (como «Joker»)</option>
+          </select></label>
         <ol class="capsteps">
           <li>Carga arriba el vídeo, con el enlace o con «Buscar».</li>
           <li>Pulsa «Empezar captura». Chrome te pregunta qué compartir: elige <b>esta pestaña</b> y pulsa «Compartir».</li>
@@ -4433,6 +4441,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     $("capStatus").textContent = `Imágenes guardadas: ${cap.pages.length} · Vídeo: ${capFmt(t)} / ${capFmt(player.getDuration ? player.getDuration() : 0)}`;
     try { if (player.getPlayerState() === YT.PlayerState.ENDED) capFinish(); } catch (e) {}
   }
+  // El desplegable «Tipo de vídeo» (al empezar, cap.style = el elegido, o null = que lo reconozca solo) se recuerda en este aparato
+  try { $("capStyle").value = localStorage.getItem("ensayo-captura-tipo") || ""; } catch (e) {}
+  $("capStyle").onchange = () => { try { localStorage.setItem("ensayo-captura-tipo", $("capStyle").value); } catch (e) {} };
   function capSample() {
     const v = cap.vid; if (!v || !v.videoWidth) return;
     const W = v.videoWidth, H = v.videoHeight, t = capTime();
@@ -4485,7 +4496,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (scoreOpen) closeScore();
     if (running()) stopSession(true);
     stopSong();
-    Object.assign(cap, { on: true, stream, band: null, style: null, jy: null, jyR: 0, pages: [], bars: [], cursor: [], last: null, pend: null, red: null, gx: -1, cv: document.createElement("canvas") });
+    Object.assign(cap, { on: true, stream, band: null, style: $("capStyle").value || null, jy: null, jyR: 0, pages: [], bars: [], cursor: [], last: null, pend: null, red: null, gx: -1, cv: document.createElement("canvas") });
     cap.vid = document.createElement("video"); cap.vid.muted = true; cap.vid.playsInline = true; cap.vid.srcObject = stream;
     try { await cap.vid.play(); } catch (e) {}
     stream.getVideoTracks()[0].addEventListener("ended", () => cap.on && capFinish());
