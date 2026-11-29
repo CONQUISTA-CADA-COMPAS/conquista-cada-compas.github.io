@@ -2685,6 +2685,82 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     return L;
   }
   const SCORES = [
+    { id: "jerk-it-out", title: "Jerk It Out", sub: "The Caesars · Jack Young, grado 3 · 66 compases", video: "WYQYvnrMvDg", div: 4, one: true, plain: true, lines: (() => {
+      // Pasada a limpio de la captura del vídeo de Jack Young («How to Play», JYDT grado 3). Mismo formato que las de The Killers.
+      const b = [
+        /* 1 */ {},
+        /* 2 */ { up: "x.......x", nx: true },
+        /* 3 */ { up: "x...x...x...x", nx: true },
+        /* 4 */ {},
+        /* 5 */ { us: "............S", low: "..........B", fl: "............f" },
+        /* 6 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 7 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 8 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 9 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 10 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 11 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 12 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 13 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 14 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 15 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 16 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 17 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 18 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 19 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 20 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 21 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 22 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 23 */ { up: "x.x.x.x.x.x", us: "....S..S....SS", tm: "..............HH", low: "B.......B.B" },
+        /* 24 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 25 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 26 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 27 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 28 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 29 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 30 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 31 */ { up: "............o", us: "S...........S", tm: "F" },
+        /* 32 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 33 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 34 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 35 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 36 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 37 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 38 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 39 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 40 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 41 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 42 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 43 */ { up: "x.x.x.x", us: "..S.S.S.SSSSSS", tm: "..............F", low: "B" },
+        /* 44 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 45 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 46 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 47 */ { up: "x", us: "S" },
+        /* 48 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 49 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 50 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 51 */ { up: "x.x.x.x.x.x", us: "....S..S....SSSS", low: "B.......B.B" },
+        /* 52 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 53 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 54 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 55 */ { up: "x.x.x.x", us: "....S", low: "B" },
+        /* 56 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 57 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 58 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 59 */ { up: "x.x.x.x", us: "....S", low: "B" },
+        /* 60 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 61 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B...B" },
+        /* 62 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S....S", low: "B.......B.B" },
+        /* 63 */ { up: "............o", us: "S...........S", tm: "F" },
+        /* 64 */ { up: "c", low: "B" },
+        /* 65 */ {},
+        /* 66 */ {},
+      ];
+      // 4 compases por línea (si al final sobra uno, va con los 4 anteriores)
+      const L = []; for (let i = 0, n; i < b.length; i += n) { n = b.length - i === 5 ? 5 : 4; L.push(b.slice(i, i + n).map((x, j) => Object.assign({}, x, j === 0 ? { m: i + 1 } : {}))); }
+      return L;
+    })(),
+      // 133 golpes por minuto exactos (240/133 s por compás); el compás 3 (la cuenta) empieza en el segundo 4.684 (franja amarilla al capturar)
+      bt: [1.075, 2.879, 4.684, 6.489, 8.293, 10.098, 11.902, 13.707, 15.511, 17.316, 19.12, 20.925, 22.729, 24.534, 26.338, 28.143, 29.947, 31.752, 33.556, 35.361, 37.165, 38.97, 40.774, 42.579, 44.383, 46.188, 47.992, 49.797, 51.601, 53.406, 55.21, 57.015, 58.819, 60.624, 62.428, 64.233, 66.037, 67.842, 69.646, 71.451, 73.255, 75.06, 76.864, 78.669, 80.473, 82.278, 84.082, 85.887, 87.692, 89.496, 91.301, 93.105, 94.91, 96.714, 98.519, 100.323, 102.128, 103.932, 105.737, 107.541, 109.346, 111.15, 112.955, 114.759, 116.564, 118.368, 120.173] },
     { id: "when-you-were-young", owner: "Darío", title: "When You Were Young", sub: "The Killers · Jack Young · 116 compases", video: "0sZnzSgTaG4", div: 4, one: true, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo de Jack Young («How to Play»), compás a compás. Mismo formato que «All These Things».
       // us: X = golpe en el aro de la caja (cross stick) · hf: charles con el pie · M = tom medio («tom 2»)
@@ -3096,7 +3172,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       [{ hh: "xxxxxoxo", low: "BBS.B.S." }, { hh: "xxxxxoxx", low: "BBSBB.S." }],
     ] },
   ];
-  const SC_LATEST = "when-you-were-young";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
+  const SC_LATEST = "jerk-it-out";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
   const SCORE_KEY = "ensayo-partituras-v1", SC_REPS = 10, SC_LEAD = 5, SC_REST = -0.6;   // cuenta de 5 tiempos; en reposo, la 1.ª nota junto a la barra
   let scStore = {};
   try { scStore = JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) {}
