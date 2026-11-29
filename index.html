@@ -3911,12 +3911,14 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function pauseScore() {
     const r = scoreRun; if (!r || r.paused) return;
     r.paused = true;
+    if (r.resting) { clearTimeout(r.restT); updateScoreBtn(); return; }
     if (r.vid && r.mode === "vid") { try { player.pauseVideo(); } catch (e) {} } else try { audioCtx.suspend(); } catch (e) {}
     updateScoreBtn();
   }
   function resumeScore() {
     const r = scoreRun; if (!r || !r.paused) return;
     r.paused = false;
+    if (r.resting) { vidRest(r, (r.restLeft || 0) + 1); updateScoreBtn(); return; }
     if (r.vid && r.mode === "vid") { try { r.lastNow = performance.now(); player.playVideo(); } catch (e) {} } else try { audioCtx.resume(); } catch (e) {}
     updateScoreBtn();
   }
@@ -4304,6 +4306,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   }
   function stopScore() {
     const r = scoreRun; if (!r) return;
+    if (r.resting) { clearTimeout(r.restT); r.resting = false; $("countin").hidden = true; }
     if (r.vid && r.mode === "vid") { clearInterval(r.wait); try { player.pauseVideo(); } catch (e) {} }
     else if (r.vid) {
       if (r.paused) { r.paused = false; try { audioCtx.resume(); } catch (e) {} }
@@ -4394,10 +4397,31 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     scoreRun.raf = requestAnimationFrame(vidFrame);
     updateScoreBtn();
   }
+  // Descanso entre repeticiones (lo pidió Gonzalo, para que el niño descanse): la música parada y «Descansa 5, 4, 3, 2, 1»
+  const SC_REST_S = 5;
+  function vidRest(r, from) {
+    r.resting = true; r.exPlaying = false; clearTimeout(r.restT);
+    let left = from || SC_REST_S;   // al seguir tras una pausa, continúa donde iba
+    const show = () => {
+      if (scoreRun !== r || !r.resting) return;
+      if (left <= 0) {   // se acabó el descanso: vuelve al principio del trozo y suena con la entrada de 3 tiempos
+        $("countin").hidden = true; r.resting = false;
+        const back = r.restBack, t = performance.now();
+        if (r.mode === "vid") { player.seekTo(back, true); player.playVideo(); r.lastCt = back; r.lastNow = t; r.offs = null; r.guard = { to: back, until: t + 1200 }; }
+        else { r.c0 = back; r.a0 = audioCtx.currentTime; }
+        return;
+      }
+      const c = $("countin"); c.hidden = false;
+      c.innerHTML = `<div>${left}<small>Descansa · luego, repetición ${r.rep} de ${r.reps}</small></div>`;
+      if (audioCtx) scClick(r.out, audioCtx.currentTime, left === 1 ? 2 : 0);
+      left--; r.restLeft = left; r.restT = setTimeout(show, 1000);
+    };
+    show();
+  }
   function vidFrame() {
     const r = scoreRun; if (!r || !r.vid) return;
     r.raf = requestAnimationFrame(vidFrame);
-    if (!r.started || r.paused) return;
+    if (!r.started || r.paused || r.resting) return;
     const now = performance.now();
     let est, playing, B;
     if (r.mode === "vid") {
@@ -4452,11 +4476,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       r.nextEv++;
     }
     if (B >= r.total) {
-      if (r.rep < r.reps) {   // otra vuelta: vuelve al principio con cuenta de 3
+      if (r.rep < r.reps) {   // otra vuelta: primero un descanso (música parada, 5-4-3-2-1) y luego vuelve al principio con cuenta de 3
         r.rep++; r.hi = 0; r.nextEv = 0; r.shown = 0; r.lead = 3; examRewind(r);
-        const back = Math.max(0, vidTime(r.s, r.startB) - 3 * r.beat);
-        if (r.mode === "vid") { player.seekTo(back, true); r.lastCt = back; r.lastNow = now; r.offs = null; r.guard = { to: back, until: now + 1200 }; }
-        else { r.c0 = back; r.a0 = audioCtx.currentTime; }
+        r.restBack = Math.max(0, vidTime(r.s, r.startB) - 3 * r.beat);
+        if (r.mode === "vid") { try { player.pauseVideo(); } catch (e) {} }
+        vidRest(r);
       } else { const sum = examSummary(); scHistRecord(); stopScore(); showDone(sum); }
     }
   }
