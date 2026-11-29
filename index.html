@@ -3071,7 +3071,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     })(),
       // segundo del vídeo en que empieza cada compás: 120 golpes por minuto exactos (2 s por compás), medido con la franja amarilla al capturar
       bt: [3.25, 5.25, 7.25, 9.25, 11.25, 13.25, 15.25, 17.25, 19.25, 21.25, 23.25, 25.25, 27.25, 29.25, 31.25, 33.25, 35.25, 37.25, 39.25, 41.25, 43.25, 45.25, 47.25, 49.25, 51.25, 53.25, 55.25, 57.25, 59.25, 61.25, 63.25, 65.25, 67.25, 69.25, 71.25, 73.25, 75.25, 77.25, 79.25, 81.25, 83.25, 85.25, 87.25, 89.25, 91.25, 93.25, 95.25, 97.25, 99.25, 101.25, 103.25, 105.25, 107.25, 109.25, 111.25, 113.25, 115.25, 117.25, 119.25, 121.25, 123.25, 125.25, 127.25, 129.25, 131.25, 133.25, 135.25, 137.25, 139.25, 141.25, 143.25, 145.25, 147.25, 149.25, 151.25, 153.25, 155.25, 157.25, 159.25, 161.25, 163.25, 165.25, 167.25, 169.25, 171.25] },
-    { id: "biblia-6", title: "Biblia 6", sub: "Ejercicios 28 a 32 · bombo en el primer tiempo; caja y bombo en el segundo · charles en cada tiempo · 2/4, semicorcheas", bpm: 60, div: 4, beats: 2, ts: [2, 4], one: true, dbl: true, lines: (() => {
+    { id: "biblia-6", title: "Biblia 6", sub: "Ejercicios 28 a 32 · bombo en el primer tiempo; caja y bombo en el segundo · charles en cada tiempo · 2/4, semicorcheas · cada compás se toca 2 veces", bpm: 60, div: 4, beats: 2, ts: [2, 4], one: true, dbl: true, brep: 2, lines: (() => {
       // Leído nota a nota de la hoja (mismo libro que «Biblia 5»): encima de la raya = caja, debajo = bombo.
       // 1.er tiempo: solo bombo, un ritmo por ejercicio (en semicorcheas 0-3). 2.º tiempo: la 1.ª nota es caja y las demás bombo.
       const T1 = { 28: [0, 2], 29: [0, 3], 30: [1, 2], 31: [1, 3], 32: [2, 3] };
@@ -3299,7 +3299,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           svg += svTup(xs(bx, p) - 8, xs(bx, p + div - 1) + 2, BOT + 9, true);
         }
       }
-      if (bi > 0) svg += bar.n || g.dbl ? svBar(bx - 2.5) + svBar(bx + 1.5) : svBar(bx);   // entre ejercicios, doble raya
+      if (bi > 0) svg += g.rpt ? svDots(bx - 9) + svBar(bx - 2.5) + svBar(bx + 1.5) + svDots(bx + 9)   // :‖: cada compás se repite
+        : bar.n || g.dbl ? svBar(bx - 2.5) + svBar(bx + 1.5) : svBar(bx);   // entre ejercicios, doble raya
       if (bar.nx) for (let i = n0; i < notes.length; i++) notes[i].nx = true;   // compás que no cuenta para la nota (cuenta inicial, redoble)
     });
     return { svg, notes };
@@ -3550,7 +3551,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       let g = svStaff(4, W - 4);
       g += `<rect x="10" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/><rect x="17" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/>`;
       if (ts) { const [tn, td] = s.ts || [4, 4]; g += `<text class="ts" x="44" y="${Y0 + SP * 1.95}" text-anchor="middle">${tn}</text><text class="ts" x="44" y="${Y0 + SP * 3.95}" text-anchor="middle">${td}</text>`; }
-      g += (s.plain ? svBar(CL - 13) : svBar(CL - 18, 3.6) + svBar(CL - 13) + svDots(CL - 7)) + svBars(line, CL, 0, `sh${i}`, G).svg
+      g += (s.plain ? svBar(CL - 13) : svBar(CL - 18, 3.6) + svBar(CL - 13) + svDots(CL - 7)) + svBars(line, CL, 0, `sh${i}`, s.brep ? Object.assign({}, G, { rpt: true }) : G).svg
         + (s.plain ? svBar(W - 14) : svDots(W - 20) + svBar(W - 14) + svBar(W - 8, 3.6));
       const row = document.createElement("button");
       row.type = "button"; row.className = "sv-row" + (pick.has(i) ? " on" : "");
@@ -3757,13 +3758,15 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function buildStrip() {
     const s0 = curScore(); if (isVid(s0)) return buildVidStrip(s0);
     const s = s0, lines = [...scSel(s)].sort((a, b) => a - b), G = geoS(s);
+    // brep: cada compás entre signos de repetición (‖: :‖) se toca brep veces seguidas en la tira
+    const LB = (li) => (s.brep ? s.lines[li].flatMap((b) => [b, ...Array(s.brep - 1).fill(Object.assign({}, b, { n: undefined }))]) : s.lines[li]);
     let svg = "", lbl = "", x = 0, t = 0, cycle = 0, events = [];
-    lines.forEach((li) => (cycle += s.lines[li].length * G.beats));
+    lines.forEach((li) => (cycle += LB(li).length * G.beats));
     for (let r = 0; r < SC_REPS; r++) lines.forEach((li, j) => {
-      const b = svBars(s.lines[li], x, t, `r${r}l${li}`, G), w = s.lines[li].length * G.BAR;
+      const bars = LB(li), b = svBars(bars, x, t, `r${r}l${li}`, G), w = bars.length * G.BAR;
       lbl += `<text class="lbl" x="${x + 6}" y="12">${j === 0 ? `Rep. ${r + 1} · ` : ""}Línea ${li + 1}</text>`;
       svg += svStaff(x, x + w) + svBar(x, j === 0 && r > 0 ? 3.6 : j === 0 ? 1.4 : 2.6) + b.svg;
-      events.push(...b.notes); x += w; t += s.lines[li].length * G.beats;
+      events.push(...b.notes); x += w; t += bars.length * G.beats;
     });
     svg += svBar(x - 6) + svBar(x, 3.6);
     $("svTrack").innerHTML = `<svg class="${musClass()}" width="${x + 40}" height="${SVH + 18}" viewBox="0 0 ${x + 40} ${SVH + 18}">${lbl}<g transform="translate(0 16)">${svg}</g></svg>`;
