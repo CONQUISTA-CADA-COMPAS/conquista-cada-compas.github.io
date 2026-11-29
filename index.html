@@ -4068,7 +4068,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (x && x.good + x.miss + x.extra) {
       const n = x.good + x.miss + x.extra;
       e.acc = Math.round((100 * x.good) / n); e.good = x.good; e.notes = x.good + x.miss; e.extra = x.extra;
-      e.off = Math.round(x.off * 100) / 100;
+      if ((x.errs || []).length >= 8) e.off = Math.round(x.off * 100) / 100;   // el retraso solo es fiable con 8 golpes medidos o más
       e.by = {}; Object.keys(EX_NAME).filter((c) => x.by[c]).forEach((c) => { e.by[EX_NAME[c]] = Math.round((100 * x.by[c][0]) / (x.by[c][0] + x.by[c][1])); });
     }
     const h = scHistOf(s); (h[which] = h[which] || []).unshift(e); h[which].length = Math.min(h[which].length, 500);
