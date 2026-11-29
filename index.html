@@ -398,10 +398,15 @@ main.wide > aside { display: none; }
 textarea { width: 100%; min-height: 90px; font: 13px var(--mono); background: var(--surface); color: var(--fg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px; }
 /* Biblioteca compacta: una línea por canción, se despliega al pulsar */
 /* Apartados «Mis canciones» (izquierda) y «Mis partituras» (derecha) arriba del panel */
-.secs { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--line); margin-top: -4px; }
+.secs { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--line); margin-top: -4px; position: relative; }
+/* raya vertical en el medio, entre los dos apartados */
+.secs::after { content: ""; position: absolute; left: 50%; top: 3px; bottom: 9px; width: 1.5px; background: var(--line); }
+.subsecs { margin-top: -2px; }
+.subsecs .sec { font-size: 14px; padding-bottom: 6px; }
 .sec { border: none; background: none; padding: 2px 0 8px; margin-bottom: -1px; font-family: var(--display); font-weight: 800; font-size: 17px; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
 .sec.on { color: var(--fg); border-bottom-color: var(--accent); }
 .sec:not(.on):hover { color: var(--accent-ink); }
+.secs .sec:last-child { text-align: right; }
 .subh { font-family: var(--body, inherit); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 -6px; }
 .songssec .subh + .scorepanel { margin-top: 0; }
 .songssec, .scorepanel { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
@@ -842,9 +847,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         </div>
       </form>
       <div class="songssec" id="songsSec">
-      <h3 class="subh">Canciones con partitura</h3>
-      <div class="scorepanel songscores"><div class="lib" id="songScoreList"></div><label class="midiok" id="midiOkSongs" hidden><input type="checkbox"><span></span></label></div>
-      <h3 class="subh">Canciones sin partitura</h3>
+      <div class="secs subsecs" role="tablist" aria-label="Canciones">
+        <button class="sec sub on" type="button" role="tab" data-sub="scored" aria-selected="true">Con partitura</button>
+        <button class="sec sub" type="button" role="tab" data-sub="plain" aria-selected="false">Sin partitura</button>
+      </div>
+      <div class="scorepanel songscores" id="songScored"><div class="lib" id="songScoreList"></div><label class="midiok" id="midiOkSongs" hidden><input type="checkbox"><span></span></label></div>
+      <div class="songssec" id="songPlain" hidden>
       <div class="tabs" role="tablist" aria-label="Mis canciones">
         <button class="tab on" type="button" role="tab" data-tab="saved" aria-selected="true">Canciones guardadas <span class="tc" id="tcSaved"></span></button>
         <button class="tab" type="button" role="tab" data-tab="others" aria-selected="false">Otros ensayos <span class="tc" id="tcOthers"></span></button>
@@ -874,6 +882,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         <canvas class="cappreview" id="capPreview" hidden></canvas>
         <div class="cappages" id="capPages"></div>
         <button class="btn primary small" type="button" id="capSave" hidden>Descargar el archivo</button>
+      </div>
       </div>
       </div>
       <div class="scorepanel" id="scorePanel" hidden>
@@ -1330,6 +1339,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     updateLoadBtn();
     if (loadBtnSaves) { saveSong(currentSong()); return; }
     const v = parseVideo($("urlInput").value);
+    if (v) { if (libSec !== "songs") setSec("songs", true); setSub("plain", true); }
     if (!v) { toast("Ese enlace no parece de YouTube. Cópialo desde la barra de direcciones o desde «Compartir»."); return; }
     stopSession(); currentFragId = null; frag = { start: v.t, end: v.t }; $("fragName").value = ""; updateFragUI();
     openVideo(v.id, v.t);
@@ -1919,12 +1929,29 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     document.querySelectorAll(".sec").forEach((b) => { const on = b.dataset.sec === sec; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
     $("songsSec").hidden = sec !== "songs";
     $("scorePanel").hidden = sec !== "scores";
-    $("fragPanel").hidden = sec !== "songs";
+    $("fragPanel").hidden = sec !== "songs" || songSub !== "plain";
     if (typeof closeScore === "function" && scoreOpen) { const o = SCORES.find((x) => x.id === scoreOpen); if (!o || scIsSong(o) !== (sec === "songs")) closeScore(); }
     if (sec === "scores" && typeof renderScores === "function") { renderScores(); midiAuto(); }
     requestAnimationFrame(() => { if (typeof spaceAside === "function") spaceAside(); });
   }
-  document.querySelectorAll(".sec").forEach((b) => b.onclick = () => setSec(b.dataset.sec));
+  document.querySelectorAll(".sec:not(.sub)").forEach((b) => b.onclick = () => setSec(b.dataset.sec));
+  // Dentro de «Mis canciones»: «Con partitura» (canciones de YouTube pasadas a partitura) o «Sin partitura»
+  // (canciones guardadas / otros ensayos y «Guardar compases»). Cambiar para lo que suene.
+  let songSub = "scored";
+  function setSub(sub, quiet) {
+    if (sub === songSub) return;
+    if (!quiet) { stopSession(true); stopSong(); if (typeof scoreRun !== "undefined" && scoreRun) stopScore(); }
+    songSub = sub;
+    document.querySelectorAll(".sec.sub").forEach((b) => { const on = b.dataset.sub === sub; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+    $("songScored").hidden = sub !== "scored";
+    $("songPlain").hidden = sub !== "plain";
+    $("fragPanel").hidden = libSec !== "songs" || sub !== "plain";
+    if (sub === "plain" && typeof closeScore === "function" && scoreOpen) closeScore();
+    if (sub === "scored") midiAuto();
+    requestAnimationFrame(() => { if (typeof spaceAside === "function") spaceAside(); });
+  }
+  document.querySelectorAll(".sec.sub").forEach((b) => b.onclick = () => setSub(b.dataset.sub));
+  $("fragPanel").hidden = true;   // se empieza en «Con partitura»: «Guardar compases» solo en «Sin partitura»
   let libTab = "saved";
   document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
     if (t.dataset.tab === libTab) return;
@@ -4642,7 +4669,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const pad = parseFloat(getComputedStyle(a).paddingTop) + parseFloat(getComputedStyle(a).paddingBottom);
     const g = (a.clientHeight - pad - sum) / (panels.length - 1);
     // en «Mis partituras» el panel de arriba se alarga hasta abajo y los demás quedan juntos (sin huecos grandes)
-    if (libSec === "scores" && g > 12) {
+    if ((libSec === "scores" || songSub === "scored") && g > 12) {
       a.style.gap = "12px";
       const lp = $("libPanel"), end = $("stage").getBoundingClientRect().bottom;   // que «Comparte…» acabe a la altura del final del vídeo
       const extra = end - $("pubPanel").getBoundingClientRect().bottom;
