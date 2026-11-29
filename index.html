@@ -642,7 +642,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .capsel { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .capsel select { width: 100%; font-size: 13px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); }
 /* «Aplicación conectada con la batería ✓» bajo la última canción con partitura y bajo la última partitura */
-.midiok { margin: -4px 0 0 40px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.midiok { margin: -4px 0 0 40px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 7px; cursor: pointer; align-self: flex-start; }
+.midiok input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.midiok:hover { color: var(--accent-ink); }
 .midiok.on { color: var(--accent-ink); font-weight: 700; }
 .midiok .ck { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; line-height: 1; }
 .midistatus { margin: 0; font-size: 13px; }
@@ -841,7 +843,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       </form>
       <div class="songssec" id="songsSec">
       <h3 class="subh">Canciones con partitura</h3>
-      <div class="scorepanel songscores"><div class="lib" id="songScoreList"></div><p class="midiok" id="midiOkSongs" hidden></p></div>
+      <div class="scorepanel songscores"><div class="lib" id="songScoreList"></div><label class="midiok" id="midiOkSongs" hidden><input type="checkbox"><span></span></label></div>
       <h3 class="subh">Canciones sin partitura</h3>
       <div class="tabs" role="tablist" aria-label="Mis canciones">
         <button class="tab on" type="button" role="tab" data-tab="saved" aria-selected="true">Canciones guardadas <span class="tc" id="tcSaved"></span></button>
@@ -876,7 +878,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       </div>
       <div class="scorepanel" id="scorePanel" hidden>
         <div class="lib" id="scoreList"></div>
-        <p class="midiok" id="midiOkScores" hidden></p>
+        <label class="midiok" id="midiOkScores" hidden><input type="checkbox"><span></span></label>
         <button class="linkbtn capopen" type="button" id="midiOpen" hidden>🥁 Probar mi batería electrónica</button>
         <div class="capbox" id="midiBox" hidden>
           <p class="note midistatus" id="midiStatus">Con la batería conectada por USB, pulsa «Conectar» y Chrome te pedirá permiso.</p>
@@ -4072,6 +4074,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     scOpt.midi = $("scMidi").checked; scSave();
     if (scOpt.midi && !(await midiConnect())) { scOpt.midi = $("scMidi").checked = false; scSave(); toast($("midiStatus").textContent); return; }
     if (scOpt.midi) toast(midiAccess.inputs.size ? "Batería conectada: cada golpe contará para la nota." : "Chrome no ve ninguna batería. Comprueba el cable USB y que el módulo esté encendido.");
+    if (typeof midiBadge === "function") midiBadge();
   };
   [["scDrums", "drums"], ["scClick", "click"], ["scSub", "sub"], ["scColors", "colors"]].forEach(([id, k]) => {
     $(id).checked = scOpt[k];
@@ -4260,6 +4263,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // permiso), sin tener que pulsar «Conectar». Si no hay batería enchufada, no pasa nada: la nota solo cuenta con batería.
   function midiAuto() { if (scOpt.midi && !midiAccess && navigator.requestMIDIAccess) midiConnect(); }
   try { navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") midiAuto(); }, () => {}); } catch (e) {}
+  // y, si aún no hay permiso, al primer toque en la app (Chrome solo pregunta tras un clic): así se conecta sola de serie
+  document.addEventListener("pointerdown", function first() { document.removeEventListener("pointerdown", first, true); midiAuto(); }, true);
   async function midiConnect() {
     if (!navigator.requestMIDIAccess) { $("midiStatus").textContent = "Este navegador no puede leer la batería. Usa Chrome en el ordenador."; return false; }
     try { midiAccess = midiAccess || (await navigator.requestMIDIAccess()); }
@@ -4268,15 +4273,26 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     midiShowInputs(); return true;
   }
   // Frase bajo las listas de partituras: si la app está conectada con la batería (con un check verde)
+  // Es una casilla: marcarla conecta con la batería (Chrome pide permiso la 1.ª vez); desmarcarla apaga la nota con la batería
   function midiBadge() {
-    const ok = !!(midiAccess && midiAccess.inputs.size), can = !!navigator.requestMIDIAccess;
+    const ok = !!(scOpt.midi && midiAccess && midiAccess.inputs.size), can = !!navigator.requestMIDIAccess;
     ["midiOkSongs", "midiOkScores"].forEach((id) => {
       const el = $(id); if (!el) return;
       el.hidden = !can; el.classList.toggle("on", ok);
-      el.innerHTML = ok ? `<span class="ck" aria-hidden="true">✓</span>Aplicación conectada con la batería` : "Aplicación sin conectar con la batería";
+      el.querySelector("input").checked = ok;
+      el.querySelector("span").textContent = ok ? "Aplicación conectada con la batería" : "Conectar la aplicación con la batería";
     });
   }
   midiBadge();
+  ["midiOkSongs", "midiOkScores"].forEach((id) => {
+    $(id).querySelector("input").onchange = async (e) => {
+      if (!e.target.checked) { scOpt.midi = false; $("scMidi").checked = false; scSave(); midiBadge(); toast("Batería desconectada: no habrá nota con la batería."); return; }
+      scOpt.midi = true; $("scMidi").checked = true; scSave();
+      if (!(await midiConnect())) { midiBadge(); toast($("midiStatus").textContent); return; }
+      midiBadge();
+      toast(midiAccess.inputs.size ? "Batería conectada: cada golpe contará para la nota." : "Chrome no ve ninguna batería. Comprueba el cable USB y que el módulo esté encendido, y vuelve a marcar la casilla.");
+    };
+  });
   function midiShowInputs() {
     midiBadge();
     const names = [...midiAccess.inputs.values()].map((i) => i.name);
