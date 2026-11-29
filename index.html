@@ -3655,7 +3655,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (changed) examShow(r);
   }
   function examHit(r, h) {
-    const x = r.ex; if (!x || r !== scoreRun || r.paused || r.frozen != null || r.exP == null || h.cc != null) return;
+    const x = r.ex; if (!x || r !== scoreRun || r.paused || r.exPlaying === false || r.frozen != null || r.exP == null || h.cc != null) return;
     const c = MIDI_CLS[h.note]; if (!c) return;
     const T0 = r.exT + (h.t - r.exP) / r.exS;
     // retraso: distancia (s) a la nota más cercana de esa pieza; con 8 golpes o más se corrige con la mediana de los últimos 40
@@ -3892,6 +3892,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       }
     }
     placeStrip(Math.min(B, r.total));
+    r.exPlaying = playing;   // con YouTube en pausa (desde el propio vídeo) los golpes no cuentan
     if (playing) examClock(r, B, Math.max(0.05, (vidTime(r.s, r.startB + B + 1) - vidTime(r.s, r.startB + B)) / r.rate));
     const c = $("countin");
     if (B < 0) {
