@@ -1,6 +1,6 @@
 {
  "app": "ensayo-en-bucle",
- "published": "2026-11-29T17:38:30.212Z",
+ "published": "2026-11-30T18:47:09.942Z",
  "drummers": [
   {
    "id": "n4u5pzcx",
@@ -411,9 +411,11 @@
    "ritmo-reto-grade-8": 70,
    "biblia-3": 65,
    "biblia-5": 60,
-   "biblia-6": 40
+   "biblia-6": 50
   },
-  "bpmT": {},
+  "bpmT": {
+   "biblia-6": 1795974117295
+  },
   "rate": {
    "for-reasons-unknown": 1,
    "all-these-things": 1
