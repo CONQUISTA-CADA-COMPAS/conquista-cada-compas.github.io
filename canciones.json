@@ -1,6 +1,6 @@
 {
  "app": "ensayo-en-bucle",
- "published": "2026-11-30T18:47:09.942Z",
+ "published": "2026-12-01T18:29:50.140Z",
  "drummers": [
   {
    "id": "n4u5pzcx",
@@ -387,7 +387,74 @@
     ]
    },
    "n4u5pzcx:all-these-things": {},
-   "9ar14mgy:biblia-6": {}
+   "9ar14mgy:biblia-6": {},
+   "all:biblia-6": {
+    "lines": [
+     {
+      "t": 1796066532487,
+      "lines": [
+       0,
+       1,
+       2
+      ],
+      "bpm": 70,
+      "acc": 86,
+      "good": 1313,
+      "notes": 1500,
+      "extra": 31,
+      "perf": 40,
+      "tol": "normal",
+      "off": 0.17,
+      "by": {
+       "Bombo": 86,
+       "Caja": 88,
+       "Charles": 89
+      }
+     },
+     {
+      "t": 1796066068321,
+      "lines": [
+       0,
+       1,
+       2
+      ],
+      "bpm": 60,
+      "acc": 93,
+      "good": 1400,
+      "notes": 1500,
+      "extra": 13,
+      "perf": 46,
+      "tol": "normal",
+      "off": 0.14,
+      "by": {
+       "Bombo": 94,
+       "Caja": 94,
+       "Charles": 92
+      }
+     },
+     {
+      "t": 1796065530531,
+      "lines": [
+       0,
+       1,
+       2
+      ],
+      "bpm": 50,
+      "acc": 87,
+      "good": 1347,
+      "notes": 1500,
+      "extra": 50,
+      "perf": 39,
+      "tol": "normal",
+      "off": 0.03,
+      "by": {
+       "Bombo": 91,
+       "Caja": 89,
+       "Charles": 88
+      }
+     }
+    ]
+   }
   },
   "order2": [
    "for-reasons-unknown",
@@ -411,16 +478,18 @@
    "ritmo-reto-grade-8": 70,
    "biblia-3": 65,
    "biblia-5": 60,
-   "biblia-6": 50
+   "biblia-6": 80
   },
   "bpmT": {
-   "biblia-6": 1795974117295
+   "biblia-6": 1796067873331
   },
   "rate": {
    "for-reasons-unknown": 1,
    "all-these-things": 1
   },
   "rateT": {},
-  "brepN": {}
+  "brepN": {
+   "biblia-6": 1
+  }
  }
 }
