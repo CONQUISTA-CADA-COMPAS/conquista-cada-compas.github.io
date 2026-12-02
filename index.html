@@ -4171,7 +4171,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Pausa de la partitura: se congela el reloj del sonido (y con él la tira); al seguir, continúa al instante
   function pauseScore() {
     const r = scoreRun; if (!r || r.paused) return;
-    r.paused = true;
+    r.paused = true; r.kick = null;
     if (r.resting) { clearTimeout(r.restT); updateScoreBtn(); return; }
     if (r.vid && r.mode === "vid") { try { player.pauseVideo(); } catch (e) {} } else try { audioCtx.suspend(); } catch (e) {}
     updateScoreBtn();
@@ -4320,7 +4320,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     scoreRun = null;
     const st = buildStrip(); placeStrip(isVid(curScore()) ? SC_REST : -SC_LEAD);
     readyKind = "score";
-    askReady(isVid(curScore()) ? "Empezar ensayo con la canción" : "Empezar ensayo de partitura", () => (isVid(curScore()) ? startVid(st) : startScore(st)));
+    // la tira se vuelve a hacer al pulsar play: mientras se espera, algo (la sincronización al abrir la app) puede haberla
+    // redibujado, y con la de antes las notas no se iluminaban
+    askReady(isVid(curScore()) ? "Empezar ensayo con la canción" : "Empezar ensayo de partitura", () => { const st2 = buildStrip(); return isVid(curScore()) ? startVid(st2) : startScore(st2); });
     const cancel = $("readyCancel").onclick;
     $("readyCancel").onclick = () => { cancel(); };
   }
@@ -4702,11 +4704,13 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       const r = scoreRun; if (!r || !r.vid) return;
       player.seekTo(toVideo(s, seekAt), true); try { player.setPlaybackRate(rate); } catch (e) {}
       player.playVideo(); r.lastCt = toVideo(s, seekAt); r.lastNow = performance.now(); r.started = true;
+      r.kick = { to: toVideo(s, seekAt), at: performance.now(), n: 0 };   // si YouTube no arranca, se le vuelve a pedir (vidFrame)
     };
     if (videoId !== s.video || !playerReady) { vidKeep = true; openVideo(s.video, toVideo(s, seekAt)); vidKeep = false; }
     scoreRun.wait = setInterval(() => {
       if (!scoreRun || !scoreRun.vid) return;
-      if (playerReady && videoId === s.video && player.getDuration && player.getDuration() > 0) { clearInterval(scoreRun.wait); go(); }
+      const vd = (player.getVideoData && player.getVideoData()) || {};   // que YouTube tenga ya ESTE vídeo (no el anterior)
+      if (playerReady && videoId === s.video && (!vd.video_id || vd.video_id === s.video) && player.getDuration && player.getDuration() > 0) { clearInterval(scoreRun.wait); go(); }
     }, 100);
     examStart(scoreRun);
     scoreRun.raf = requestAnimationFrame(vidFrame);
@@ -4722,7 +4726,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       if (left <= 0) {   // se acabó el descanso: vuelve al principio del trozo y suena con la entrada de 3 tiempos
         $("countin").hidden = true; r.resting = false;
         const back = r.restBack, t = performance.now();
-        if (r.mode === "vid") { const bv = toVideo(r.s, back); player.seekTo(bv, true); player.playVideo(); r.lastCt = bv; r.lastNow = t; r.offs = null; r.guard = { to: bv, until: t + 1200 }; }
+        if (r.mode === "vid") { const bv = toVideo(r.s, back); player.seekTo(bv, true); player.playVideo(); r.lastCt = bv; r.lastNow = t; r.offs = null; r.guard = { to: bv, until: t + 1200 }; r.kick = { to: bv, at: t, n: 0 }; }
         else { r.c0 = back; r.a0 = audioCtx.currentTime; }
         return;
       }
@@ -4741,7 +4745,16 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     let est, playing, B;
     if (r.mode === "vid") {
       // YouTube da el segundo a saltitos: entre medias se calcula con el reloj, para que la tira se mueva suave
-      let ct = player.getCurrentTime(); playing = player.getPlayerState() === YT.PlayerState.PLAYING;
+      let ct = player.getCurrentTime(); const pst = player.getPlayerState(); playing = pst === YT.PlayerState.PLAYING;
+      // A veces YouTube no arranca a la primera (se quedaba la cuenta en el 5): si a los 2,5 s sigue sin sonar (y no está
+      // cargando), se le vuelve a pedir que vaya al sitio y suene. Solo al empezar y tras el descanso, nunca contra una pausa
+      if (r.kick) {
+        if (playing) r.kick = null;
+        else if (pst !== YT.PlayerState.BUFFERING && now - r.kick.at > 2500 && r.kick.n < 6) {
+          r.kick.n++; r.kick.at = now; player.seekTo(r.kick.to, true); player.playVideo();
+          r.lastCt = r.kick.to; r.lastNow = now; r.offs = null; r.guard = { to: r.kick.to, until: now + 1200 };
+        }
+      }
       // justo después de volver atrás, YouTube aún puede dar el segundo de antes: se ignora hasta que llegue el nuevo
       if (r.guard) { if (now > r.guard.until) r.guard = null; else if (Math.abs(ct - r.guard.to) > 1.5) ct = r.lastCt; }
       // YouTube manda el segundo a saltitos y algo atrasado: cada aviso da «segundo del vídeo − reloj»; el más alto de los
