@@ -4056,6 +4056,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const toggleScorePause = () => (scoreRun && scoreRun.waitSync ? syncNow() : scoreRun && scoreRun.paused ? resumeScore() : pauseScore());
   function readyScore() {
     if (!curScore()) return;
+    if (!drummerId && lib.drummers.length) {   // sin baterista elegido, el ensayo no quedaría en su historial
+      toast("Elige arriba quién va a ensayar (Darío o Gabi), para que el ensayo se guarde en su historial.");
+      try { $("drummerBtn").click(); } catch (e) {}
+      return;
+    }
     if (!scSel(curScore()).size) return toast(`Marca al menos una ${curScore().lines.names ? "parte" : "línea"} para empezar el ensayo.`);
     if (running()) stopSession(true);
     if (songCounting || songPlaying) stopSong();
@@ -4235,12 +4240,41 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     });
     Object.keys(d.deleted || {}).forEach((id) => { if ((d.deleted[id] || 0) > (scStore.deleted[id] || 0)) scStore.deleted[id] = d.deleted[id]; });
     scStore.brepN = Object.assign({}, d.brepN || {}, scStore.brepN || {});
-    scSave(); refreshScores(); if (scoreOpen) { renderSheet(); scHistRender(); }
+    scHistFix(); scSave(); refreshScores(); if (scoreOpen) { renderSheet(); scHistRender(); }
   }
   // Historial de ensayos: cada vez que sale «¡Ensayo completado!» se apunta lo mismo en texto (por baterista y partitura)
   scStore.hist = scStore.hist || {};
   const scHistKey = (s) => (drummerId || "all") + ":" + s.id;
   const scHistOf = (s) => scStore.hist[scHistKey(s)] || (scStore.hist[scHistKey(s)] = {});
+  // Ensayos que se guardaron sin elegir baterista (clave «all:<id>»): pasan a su baterista. Canciones con dueño → su dueño.
+  // Biblia 6 (la tocan los dos): lo de antes del 1-12-2026 era de Gabi y lo del 1-12-2026, de Darío (lo dijo Gonzalo).
+  // Se repite al abrir y tras cada sincronización, así lo que llegue de otro aparato también se coloca.
+  function scHistFix() {
+    const H = scStore.hist || {}; let moved = 0;
+    const who = (n) => { const o = scFold(n).slice(0, 3), d = lib.drummers.find((x) => scFold(x.name).slice(0, 3) === o); return d && d.id; };
+    const d1 = new Date(2026, 11, 1).getTime(), d2 = new Date(2026, 11, 2).getTime();
+    Object.keys(H).filter((k) => k.startsWith("all:")).forEach((k) => {
+      const id = k.slice(4), sc = SCORES.find((x) => x.id === id);
+      const target = (e) => (sc && sc.owner ? who(sc.owner) : id === "biblia-6" && e.t < d2 ? who(e.t >= d1 ? "Darío" : "Gabi") : null);
+      Object.keys(H[k] || {}).forEach((w) => {
+        H[k][w] = (H[k][w] || []).filter((e) => {
+          const to = target(e); if (!to) return true;
+          const dst = H[to + ":" + id] || (H[to + ":" + id] = {}), arr = dst[w] || (dst[w] = []);
+          if (!arr.some((x) => x.t === e.t)) { arr.push(e); arr.sort((a, b) => b.t - a.t); }
+          moved++; return false;
+        });
+      });
+      // los compases guardados sin baterista en una canción con dueño, también a su dueño
+      const fr = (scStore.frags || {})[k];
+      if (sc && sc.owner && fr && fr.length && who(sc.owner)) {
+        const dk = who(sc.owner) + ":" + id, dst = scStore.frags[dk] || (scStore.frags[dk] = []);
+        fr.forEach((f) => { if (!dst.some((x) => x.id === f.id)) dst.push(f); });
+        scStore.frags[k] = []; scStore.fragsT[k] = scStore.fragsT[dk] = Date.now(); moved++;
+      }
+    });
+    if (moved) scSave();
+    return moved;
+  }
   function scHistRecord() {
     const r = scoreRun, s = curScore(); if (!r || !s) return;
     const lm = !!scLinesMode[s.id], pick = [...scPick(s)].sort((a, b) => a - b);
@@ -5231,6 +5265,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   ["songBtn", "songPause", "goBtn", "fragPause", "scoreGo", "scorePause", "readyPlay"].forEach((id) => fastTap($(id)));
   ["scFragGo", "scFragPause"].forEach((id) => fastTap(scFragCtlEl.querySelector("#" + id)));
 
+  try { scHistFix(); } catch (e) {}
   // ---------- Inicio ----------
   if (dedupeFragments()) persist();
   renderDrummers(); renderBoard(); renderLibrary(); updateFragUI();
