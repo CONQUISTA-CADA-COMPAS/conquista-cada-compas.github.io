@@ -2759,6 +2759,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         [{ us: "S...S...S...S...", tm: "F...F...F...F..." }, { us: "S...S...S...S...", tm: "F...F...F...F...", low: "B...B...B...B..." }],
         [{ up: "x...x...x...x...", us: "S...S...S...S...", low: "B...B...B...B..." }, { up: "x...x...x...x...", tm: "F...F...F...F...", low: "B...B...B...B..." }],
         [{ up: "o...o...o...o...", low: "B...B...B...B..." }, { up: "o...o...o...o...", us: "S...S...S...S..." }],
+        [{ up: "x...x...x...x...", us: "X...X...X...X..." }, { up: "r...r...r...r...", us: "S...S...S...S..." }],
+        [{ us: "H...H...H...H...", tm: "F...F...F...F..." }, { us: "M...M...M...M...", tm: "F...F...F...F..." }],
+        [{ us: "S...S...S...S...", fl: "f...f...f...f..." }, { us: "H...H...M...F...", fl: "f...f...f...f..." }],
         [{ up: "x.x.x.x.x.x.x.x.", us: "....S.......S...", low: "B.......B......." }, { up: "r.r.r.r.r.r.r.r.", us: "....S.......S...", low: "B.......B......." }],
         [{ up: "x.x.x.o.x.x.x.o.", us: "....S.......S...", low: "B.......B.....B." }, { up: "o.o.o.o.o.o.o.o.", us: "....S.......S...", low: "B.B.....B.B....." }],
         [{ us: "....S.......S...", tm: "F.F.F.F.F.F.F.F.", low: "B.B...B.B.B...B." }, { us: "....S.......S...", tm: "F.F.F.F.F.F.F.F.", low: "B.B...B.B.B...B." }],
@@ -2767,7 +2770,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         [{ tm: "FFFFFFFFFFFFFFFF", low: "B...B...B...B..." }, { us: "S.S.S.S.........", tm: "F.F.F.F.H.H.H.H." }],
         [{ us: "SSSS............", tm: "....HHHHMMMMFFFF" }, { up: "c.x.x.x.x.x.x.x.", us: "....S.......S...", low: "B.......B......." }],
       ];
-      L.names = ["1 · Bombo · caja", "2 · Aro de la caja · charles cerrado", "3 · Charles abierto · crash", "4 · Ride · tom alto", "5 · Tom medio · tom base", "6 · A la vez: bombo + charles · bombo + crash", "7 · A la vez: caja + charles · caja + crash", "8 · A la vez: bombo + caja · bombo + ride", "9 · A la vez: bombo + tom alto · bombo + tom base", "10 · A la vez: caja + tom base · bombo + caja + tom base", "11 · A la vez: bombo + caja + charles · bombo + charles + tom base", "12 · A la vez: bombo + charles abierto · caja + charles abierto", "13 · Corcheas: charles · ride, con bombo y caja", "14 · Corcheas: charles cerrado y abierto, con bombo y caja", "15 · Corcheas en el tom base (When You Were Young)", "16 · Corcheas: por los toms", "17 · Semicorcheas: charles · caja", "18 · Semicorcheas en el tom base (All These Things)", "19 · Semicorcheas: caja y toms · crash"];
+      L.names = ["1 · Bombo · caja", "2 · Aro de la caja · charles cerrado", "3 · Charles abierto · crash", "4 · Ride · tom alto", "5 · Tom medio · tom base", "6 · A la vez: bombo + charles · bombo + crash", "7 · A la vez: caja + charles · caja + crash", "8 · A la vez: bombo + caja · bombo + ride", "9 · A la vez: bombo + tom alto · bombo + tom base", "10 · A la vez: caja + tom base · bombo + caja + tom base", "11 · A la vez: bombo + caja + charles · bombo + charles + tom base", "12 · A la vez: bombo + charles abierto · caja + charles abierto", "13 · A la vez: aro de la caja + charles · caja + ride", "14 · A la vez: tom alto + tom base · tom medio + tom base", "15 · Flam (notita antes): caja · tom alto, tom medio y tom base", "16 · Corcheas: charles · ride, con bombo y caja", "17 · Corcheas: charles cerrado y abierto, con bombo y caja", "18 · Corcheas en el tom base (When You Were Young)", "19 · Corcheas: por los toms", "20 · Semicorcheas: charles · caja", "21 · Semicorcheas en el tom base (All These Things)", "22 · Semicorcheas: caja y toms · crash"];
       return L;
     })() },
     { id: "everything-i-do", owner: "Darío", title: "Everything I Do", sub: "Bryan Adams · Jack Young · 105 compases (empieza justo antes de la batería y se salta el hueco del medio)", video: "iBtk5hhWiI0", div: 4, one: true, plain: true,
@@ -3654,7 +3657,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
             notes.push({ t: tq(q), inst: cym === "o" ? "hho" : cym === "c" ? "cr" : cym === "r" ? "rd" : "hh", id: nid });
           }
           const fl = at(bar.fl, q) === "f", tmc = at(bar.tm, q);   // flam (notita antes) y toms, en la misma plica
-          if (sn !== ".") { heads += (fl ? svGrace(cx, ySN) : "") + (sn === "X" ? svX(cx, ySN) : svHead(cx, ySN, "S", sn === "g")); lowY = Math.max(lowY, ySN); notes.push({ t: tq(q), inst: sn === "g" ? "G" : sn === "X" ? "XS" : "S", id: nid, flam: fl }); }
+          // un 2.º tom a la vez (H, M, L o F en us) es tom, no caja (antes salía como caja en el compás 79 de «Everything I Do»)
+          if (sn !== "." && "HMLF".includes(sn)) { const u = US[sn]; heads += (fl ? svGrace(cx, u.y) : "") + svHead(cx, u.y, u.h); lowY = Math.max(lowY, u.y); notes.push({ t: tq(q), inst: u.inst, id: nid, flam: fl }); }
+          else if (sn !== ".") { heads += (fl ? svGrace(cx, ySN) : "") + (sn === "X" ? svX(cx, ySN) : svHead(cx, ySN, "S", sn === "g")); lowY = Math.max(lowY, ySN); notes.push({ t: tq(q), inst: sn === "g" ? "G" : sn === "X" ? "XS" : "S", id: nid, flam: fl }); }
           if (tmc !== ".") { const u = US[tmc] || US.F; heads += svHead(cx, u.y, u.h); lowY = Math.max(lowY, u.y); notes.push({ t: tq(q), inst: u.inst, id: nid }); }
           if (g.one && lowOn(q)) { const ch = at(bar.low, q), cy = ch === "S" ? ySN : yBD; heads += svHead(cx, cy, ch); lowY = Math.max(lowY, cy); notes.push({ t: tq(q), inst: ch, id: nid }); }
           sx = sn !== "." || tmc !== "." || (g.one && lowOn(q)) ? cx + 5.6 : cx + 4.3; dotY = ySN;
