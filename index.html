@@ -398,6 +398,13 @@ main.wide > aside { display: none; }
 textarea { width: 100%; min-height: 90px; font: 13px var(--mono); background: var(--surface); color: var(--fg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px; }
 /* Biblioteca compacta: una línea por canción, se despliega al pulsar */
 /* Apartados «Mis canciones» (izquierda) y «Mis partituras» (derecha) arriba del panel */
+/* Sin baterista elegido (lo pidió Gonzalo): solo se ve «¿Quién va a ensayar?»; nada de canciones, partituras ni compases */
+body.nodrum #libPanel > .secs, body.nodrum #songsSec, body.nodrum #scorePanel, body.nodrum #fragPanel, body.nodrum #pubPanel, body.nodrum #syncPanel { display: none !important; }
+.pickdrum { display: flex; flex-direction: column; gap: 12px; }
+.pickdrum[hidden] { display: none; }
+.pickq { margin: 0; font-family: var(--display); font-weight: 800; font-size: 19px; }
+.pickbtns { display: flex; flex-direction: column; gap: 8px; }
+.pickbtns .btn { font-size: 17px; padding: 12px 14px; }
 .secs { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--line); margin-top: -4px; position: relative; }
 /* raya vertical en el medio, entre los dos apartados */
 .secs::after { content: ""; position: absolute; left: 50%; top: 3px; bottom: 9px; width: 1.5px; background: var(--line); }
@@ -917,6 +924,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           <button class="btn small ghost" type="button" id="drummerCancel">Cancelar</button>
         </div>
       </form>
+      <div class="pickdrum" id="pickDrum" hidden>
+        <p class="pickq">¿Quién va a ensayar?</p>
+        <div class="pickbtns" id="pickBtns"></div>
+      </div>
       <div class="songssec" id="songsSec">
       <div class="secs subsecs" role="tablist" aria-label="Canciones">
         <button class="sec sub on" type="button" role="tab" data-sub="scored" aria-selected="true">Con partitura</button>
@@ -1900,6 +1911,16 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (typeof placeCoverHint === "function" && $("coverHint")) try { placeCoverHint(); } catch (e) {}
     if (!has) showDrummerForm(true);
     else if ($("drummerCancel").hidden) $("drummerForm").hidden = true;   // ya hay bateristas: fuera la pregunta inicial
+    // Sin baterista elegido no se ve nada: primero hay que elegir quién ensaya (un botón grande por baterista)
+    document.body.classList.toggle("nodrum", !drummerId);
+    $("pickDrum").hidden = !(has && !drummerId);
+    const pb = $("pickBtns"); pb.innerHTML = "";
+    if (has && !drummerId) lib.drummers.forEach((d) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary"; b.textContent = d.name;
+      b.onclick = () => { setDrummer(d.id); toast(`Ahora ensaya ${d.name}`); };
+      pb.append(b);
+    });
+    if (typeof spaceAside === "function") requestAnimationFrame(() => { try { spaceAside(); } catch (e) {} });
   }
   function showDrummerForm(first) {
     $("drummerForm").hidden = false;
@@ -5401,7 +5422,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // La columna derecha empieza donde está y ocupa justo hasta el final de la ventana
   function sizeAside() {
     const a = $("libAside"); if (!a) return;
-    const top = Math.round(a.getBoundingClientRect().top + window.scrollY);
+    // a la altura del vídeo (medir la columna no vale: al ser «pegajosa», si es corta ya está desplazada y daría 80)
+    const top = Math.round(Math.min(a.getBoundingClientRect().top, $("stage").getBoundingClientRect().top) + window.scrollY);
     document.documentElement.style.setProperty("--aside-top", top + "px");
     // la columna termina justo donde termina el vídeo
     const st = $("stage").getBoundingClientRect();
