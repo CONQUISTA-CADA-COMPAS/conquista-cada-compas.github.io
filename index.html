@@ -1293,10 +1293,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       host: "https://www.youtube.com",
       videoId: id,
       // si el aparato permite nuestra pantalla completa, se quita la de YouTube (dejaría fuera la cuenta de clics)
-      playerVars: { start: Math.floor(t), rel: 0, modestbranding: 1, playsinline: 1, fs: canFullscreen ? 0 : 1 },
+      playerVars: { start: Math.floor(t), rel: 0, modestbranding: 1, playsinline: 1, fs: canFullscreen ? 0 : 1, cc_load_policy: 0, iv_load_policy: 3 },
       events: {
         onReady: () => { playerReady = true; },
         onStateChange: (e) => {
+          // sin subtítulos nunca (lo pidió Gonzalo: tapaban la partitura en las capturas y aquí no se pueden quitar a mano)
+          if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) { try { player.unloadModule("captions"); player.unloadModule("cc"); } catch (er) {} }
           if (primeAt !== null && e.data === YT.PlayerState.PLAYING) finishPrime();
           if (running() && e.data === YT.PlayerState.PAUSED && session.phase === "play") { session.paused = "play"; session.phase = "paused"; renderBoard(); }
           else if (running() && e.data === YT.PlayerState.PLAYING && session.phase === "paused" && session.paused === "play") { session.paused = null; session.phase = "play"; renderBoard(); }
@@ -1314,7 +1316,16 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
           }[e.data] || `YouTube no pudo cargar este vídeo (código ${e.data}).`;
           // Partitura con la canción: si el vídeo no se puede ver fuera de YouTube, sigue con la batería de la app
           const sv = typeof curScore === "function" && curScore();
-          if ((e.data === 101 || e.data === 150) && sv && sv.video && sv.video === videoId) return vidBlocked(sv);
+          if ((e.data === 101 || e.data === 150) && sv && sv.video && sv.video === videoId) {
+            // a veces YouTube da este aviso una vez y a la siguiente sí deja (Wonderwall suena en «Sin partitura»): se reintenta una vez
+            const r = scoreRun;
+            if (r && r.vid && r.mode === "vid" && !r.errTry) {
+              r.errTry = true; const to = r.kick ? r.kick.to : r.lastCt || 0;
+              player.loadVideoById({ videoId: sv.video, startSeconds: to }); try { player.setPlaybackRate(r.rate); } catch (er) {}
+              r.kick = { to, at: performance.now(), n: 0 }; return;
+            }
+            return vidBlocked(sv);
+          }
           toast(m);
         },
       },
@@ -3447,6 +3458,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   scStore.sel = scStore.sel || {}; scStore.bpm = scStore.bpm || {};
   const scOpt = Object.assign({ drums: true, click: true, sub: true, colors: false, vdrums: false, midi: false, tol: "normal" }, scStore.opt || {});
   scStore.rate = scStore.rate || {}; scStore.src = scStore.src || {}; scStore.blocked = scStore.blocked || {};
+  // Wonderwall se dio por bloqueado por un aviso suelto de YouTube (en «Sin partitura» sí suena): se le quita la marca una vez
+  if (!scStore.unblock1) { delete scStore.blocked.zsAZNx9Xww4; if (scStore.src.wonderwall === "app") delete scStore.src.wonderwall; scStore.unblock1 = 1; try { localStorage.setItem(SCORE_KEY, JSON.stringify(scStore)); } catch (e) {} }
   const isVid = (s) => !!(s && s.video);
   function scSave() { scStore.opt = scOpt; try { localStorage.setItem(SCORE_KEY, JSON.stringify(scStore)); } catch (e) {} }
   // Gonzalo: «Partitura completa» va aparte de las líneas. Con ella marcada se ensaya todo, estén como estén las líneas.
