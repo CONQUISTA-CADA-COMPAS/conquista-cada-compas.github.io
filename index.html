@@ -4750,7 +4750,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       // cargando), se le vuelve a pedir que vaya al sitio y suene. Solo al empezar y tras el descanso, nunca contra una pausa
       if (r.kick) {
         if (playing) r.kick = null;
-        else if (pst !== YT.PlayerState.BUFFERING && now - r.kick.at > 2500 && r.kick.n < 6) {
+        else if (pst !== YT.PlayerState.BUFFERING && now - r.kick.at > 2500 && r.kick.n >= 3) {
+          // tras 3 intentos sigue sin sonar: se para del todo (nada de quedarse en la cuenta) y se explica qué hacer
+          stopScore(); toast("El vídeo no arranca aquí (YouTube no deja verlo fuera de YouTube, o internet va lento). En «Música», elige «Solo la batería de la app» o «La canción en YouTube, en otra ventana».");
+          return;
+        } else if (pst !== YT.PlayerState.BUFFERING && now - r.kick.at > 2500) {
           r.kick.n++; r.kick.at = now; player.seekTo(r.kick.to, true); player.playVideo();
           r.lastCt = r.kick.to; r.lastNow = now; r.offs = null; r.guard = { to: r.kick.to, until: now + 1200 };
         }
