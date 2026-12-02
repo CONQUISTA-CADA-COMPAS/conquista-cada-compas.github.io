@@ -1916,6 +1916,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     drummerId = id;
     libTab = "saved";   // al cambiar de baterista se vuelve a «Canciones guardadas»
     currentSongId = null; currentFragId = null; frag = { start: 0, end: 0 }; $("fragName").value = ""; updateFragUI();
+    // Gonzalo: al cambiar de baterista se empieza de cero, como recién abierta: se cierra la partitura abierta (y su historial)
+    // y se pliega todo, para no ver nada del baterista anterior
+    try { if (scoreOpen) closeScore(); } catch (e) {}
+    try { openSongs.clear(); } catch (e) {}
     renderDrummers(); renderLibrary();
     if (typeof refreshScores === "function") refreshScores();
   }
