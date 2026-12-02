@@ -628,6 +628,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 .mus .h.miss ellipse:not(.ol) { fill: #ff0b5e; } .mus .h.miss path:not(.ol), .mus .h.miss circle:not(.ol) { stroke: #ff0b5e; }
 .mus .n.ok .h { filter: drop-shadow(0 0 2px #00d49e) drop-shadow(0 0 3px #00d49e); }
 .mus .cm { fill: #00b386; font: 800 15px var(--body); text-anchor: middle; dominant-baseline: central; }
+.mus .xw { fill: #ff0b5e; font: 700 9px var(--body); text-anchor: middle; dominant-baseline: central; }
 .mus .xm { fill: #ff0b5e; font: 800 18px var(--body); text-anchor: middle; dominant-baseline: central; }
 .sv-rep { font-family: var(--display); font-weight: 800; font-size: clamp(15px, 1.8vw, 22px); color: #ff0b5e; white-space: nowrap; }
 .sv-close { border: 1.5px solid #cfd7e0; background: #fff; color: #15202b; border-radius: 8px; width: 34px; height: 34px; font-size: 20px; line-height: 1; flex: none; }
@@ -2743,6 +2744,26 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     return L;
   }
   const SCORES = [
+    { id: "prueba-bateria", test: true, title: "Prueba de la batería", sub: "Cada pieza sola, luego de dos en dos y cada vez más juntas: para comprobar que la app lee bien cada golpe", bpm: 60, div: 4, one: true, plain: true, lines: (() => {
+      // Para comprobar la lectura de la batería (lo pidió Gonzalo): piezas de su batería (bombo, caja, charles, crash, ride y 3 toms)
+      const L = [
+        [{ low: "B...B...B...B..." }, { us: "S...S...S...S..." }],
+        [{ us: "X...X...X...X..." }, { up: "x...x...x...x..." }],
+        [{ up: "o...o...o...o..." }, { up: "c...c...c...c..." }],
+        [{ up: "r...r...r...r..." }, { tm: "H...H...H...H..." }],
+        [{ tm: "M...M...M...M..." }, { tm: "F...F...F...F..." }],
+        [{ up: "x...x...x...x...", low: "B...B...B...B..." }, { up: "c...c...c...c...", low: "B...B...B...B..." }],
+        [{ up: "x...x...x...x...", us: "S...S...S...S..." }, { up: "c...c...c...c...", us: "S...S...S...S..." }],
+        [{ us: "S...S...S...S...", low: "B...B...B...B..." }, { up: "r...r...r...r...", low: "B...B...B...B..." }],
+        [{ tm: "H...H...H...H...", low: "B...B...B...B..." }, { tm: "F...F...F...F...", low: "B...B...B...B..." }],
+        [{ up: "x.x.x.x.x.x.x.x.", us: "....S.......S...", low: "B.......B......." }, { up: "r.r.r.r.r.r.r.r.", us: "....S.......S...", low: "B.......B......." }],
+        [{ tm: "H.H.M.M.F.F.F.F." }, { up: "c...............", us: "....S.......S...", low: "B.......B......." }],
+        [{ up: "xxxxxxxxxxxxxxxx", low: "B.......B......." }, { us: "SSSSSSSSSSSSSSSS" }],
+        [{ us: "SSSS............", tm: "....HHHHMMMMFFFF" }, { up: "c.x.x.x.x.x.x.x.", us: "....S.......S...", low: "B.......B......." }],
+      ];
+      L.names = ["1 · Bombo · caja", "2 · Aro de la caja · charles cerrado", "3 · Charles abierto · crash", "4 · Ride · tom alto", "5 · Tom medio · tom base", "6 · A la vez: bombo + charles · bombo + crash", "7 · A la vez: caja + charles · caja + crash", "8 · A la vez: bombo + caja · bombo + ride", "9 · A la vez: bombo + tom alto · bombo + tom base", "10 · Corcheas: charles · ride, con bombo y caja", "11 · Corcheas: por los toms", "12 · Semicorcheas: charles · caja", "13 · Semicorcheas: caja y toms · crash"];
+      return L;
+    })() },
     { id: "everything-i-do", owner: "Darío", title: "Everything I Do", sub: "Bryan Adams · Jack Young · 105 compases (empieza justo antes de la batería y se salta el hueco del medio)", video: "iBtk5hhWiI0", div: 4, one: true, plain: true,
       // Pasada a limpio de la captura del vídeo de Jack Young («Drum Tutorial»). us: X = golpe en el aro de la caja (estrofas), S = caja.
       // Los compases 1–22 (cuenta y 20 compases sin batería) no están: se empieza en el 23, uno antes de la primera nota.
@@ -3451,7 +3472,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       [{ hh: "xxxxxoxo", low: "BBS.B.S." }, { hh: "xxxxxoxx", low: "BBSBB.S." }],
     ] },
   ];
-  const SC_LATEST = "everything-i-do";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
+  const SC_LATEST = "prueba-bateria";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
   const SCORE_KEY = "ensayo-partituras-v1", SC_REPS = 5, SC_LEAD = 5, SC_REST = -0.6;   // cuenta de 5 tiempos; en reposo, la 1.ª nota junto a la barra
   let scStore = {};
   try { scStore = JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) {}
@@ -3805,8 +3826,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const list = [...sel].sort((a, b) => a - b).map((i) => i + 1);
     $("scAll").checked = !lm; $("scLinesOn").checked = lm; $("scClearLines").hidden = !lm;
     $("svLines").classList.toggle("whole", !lm);
-    $("svFold").lastChild.textContent = s.lines.names ? "Partes de la canción" : "Líneas de la partitura";
-    $("scInfo").textContent = !list.length ? `Marca al menos una ${s.lines.names ? "parte" : "línea"} para ensayar`
+    $("svFold").lastChild.textContent = s.lines.names && !s.test ? "Partes de la canción" : "Líneas de la partitura";
+    $("scInfo").textContent = !list.length ? `Marca al menos una ${s.lines.names && !s.test ? "parte" : "línea"} para ensayar`
       : isVid(s) ? (sel.size === s.lines.length ? "Se ensaya: la canción entera, con la música"
         : s.lines.short ? `Se ensaya: ${s.lines.short[list[0] - 1]}${list.length > 1 ? " a " + s.lines.short[list[list.length - 1] - 1] : ""} · ${SC_REPS} veces, con la música`
         : `Se ensaya: línea${list.length > 1 ? "s" : ""} ${list[0]}${list.length > 1 ? " a " + list[list.length - 1] : ""} · ${SC_REPS} veces, con la música`)
@@ -4362,7 +4383,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     // off = retraso medido (s): lo que tarda en salir el sonido + lo que va el niño por detrás. Se aprende mientras toca
     // (mediana de los últimos golpes) y se guarda para la próxima vez, por partitura con vídeo o sin él
     const lk = isVid(curScore()) ? "vid" : "app";
-    r.ex = { ev, cols: new Map(), good: 0, miss: 0, extra: 0, next: 0, pct: -1, fn: (h) => examHit(r, h), by: {}, nxT, lk, off: (scStore.lat || {})[lk] || 0, errs: [] };
+    r.ex = { ev, hits: [], cols: new Map(), good: 0, miss: 0, extra: 0, next: 0, pct: -1, fn: (h) => examHit(r, h), by: {}, nxT, lk, off: (scStore.lat || {})[lk] || 0, errs: [] };
     midiListeners.add(r.ex.fn);
     $("svAcc").hidden = false; examShow(r);
   }
@@ -4387,6 +4408,28 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     if (!ok) col.bad = true;
     col.t.setAttribute("class", col.bad ? "xm" : "cm"); col.t.textContent = col.bad ? "×" : "✓";
   }
+  // Debajo de cada ×, en pequeño, por qué ha fallado (lo pidió Gonzalo, para saber si la app lee bien la batería):
+  // «tarde» / «pronto» = llegó esa pieza pero fuera de tiempo; el nombre de otra pieza = se leyó otra; «sin golpe» = no llegó nada
+  const EX_SHORT = { k: "bombo", s: "caja", h: "charles", c: "crash", r: "ride", t1: "tom alto", t2: "tom medio", t3: "tom base" };
+  function exWhy(r, e) {
+    const x = r.ex; if (!x || !e.el) return;
+    let why = "sin golpe", tip = "No llegó ningún golpe";
+    let same = null, sd = 1e9, other = null, od = 1e9;
+    x.hits.forEach((h) => {
+      const d = Math.abs(h.T - e.t) * r.exS;
+      if (h.c === e.c && !h.used && d < EX_NEAR && d < sd) { same = h; sd = d; }
+      if (h.c !== e.c && !h.used && d < 0.1 && d < od) { other = h; od = d; }
+    });
+    if (same) { const dt = (same.T - e.t) * r.exS; why = dt > 0 ? "tarde" : "pronto"; tip = `${EX_SHORT[e.c]}: ${Math.abs(dt).toFixed(2).replace(".", ",")} s ${why}`; }
+    else if (other) { why = EX_SHORT[other.c]; tip = `Se esperaba ${EX_SHORT[e.c]} y llegó ${EX_SHORT[other.c]}`; }
+    const col = x.cols.get(Math.round(e.t * 48)); if (!col) return;
+    col.why = col.why || new Map(); col.why.set(e, [why, tip]);
+    if (!col.w) { col.w = document.createElementNS("http://www.w3.org/2000/svg", "text"); col.w.setAttribute("class", "xw"); col.w.setAttribute("x", col.t.getAttribute("x")); col.w.setAttribute("y", BOT + 24); col.t.parentNode.appendChild(col.w); }
+    const v = [...col.why.values()];
+    col.w.textContent = [...new Set(v.map((a) => a[0]))].join(" · ");
+    let ti = col.w.querySelector("title"); if (!ti) { ti = document.createElementNS("http://www.w3.org/2000/svg", "title"); col.w.appendChild(ti); }
+    ti.textContent = v.map((a) => a[1]).join("\n");
+  }
   // Cada fotograma: dónde va la tira (T, en tiempos) y cuántos segundos dura un tiempo; las notas ya pasadas sin golpe, fallo
   function examClock(r, T, spb) {
     const x = r.ex; if (!x) return;
@@ -4396,7 +4439,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     for (let i = x.next; i < x.ev.length; i++) {
       const e = x.ev[i];
       if (e.t > T) break;
-      if (e.st === 0 && e.t + exWin(r, e) < T) { e.st = 2; x.miss++; exPiece(x, e.c, false); exMark(x, e, false); changed = true; }
+      if (e.st === 0 && e.t + exWin(r, e) < T) { e.st = 2; x.miss++; exPiece(x, e.c, false); exMark(x, e, false); exWhy(r, e); changed = true; }
       if (i === x.next && e.st) x.next++;
     }
     if (changed) examShow(r);
@@ -4414,18 +4457,22 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     }
     const T = T0 - x.off / r.exS;
     if (T < -0.5 || T > r.total + 0.5) return;   // durante la cuenta atrás no cuenta
+    const hit = { T, c, used: false }; x.hits.push(hit); if (x.hits.length > 200) x.hits.shift();
     let best = null, bd = 1e9;
     for (let i = x.next; i < x.ev.length; i++) {
       const e = x.ev[i]; if (e.t > T + exTolW() / r.exS) break;
       const d = Math.abs(e.t - T);
       if (e.st === 0 && e.c === c && d <= exWin(r, e) && d < bd) { best = e; bd = d; }
     }
-    if (best) { best.st = 1; x.good++; if (bd * r.exS <= EX_PERFECT) x.perf = (x.perf || 0) + 1; exPiece(x, best.c, true); exMark(x, best, true); }
+    if (best) { best.st = 1; hit.used = true; x.good++; if (bd * r.exS <= EX_PERFECT) x.perf = (x.perf || 0) + 1; exPiece(x, best.c, true); exMark(x, best, true); }
     else {
       // un golpe algo desplazado de una nota de esa pieza ya cuenta como fallo de esa nota: no se castiga dos veces
       // tampoco cuenta un golpe en un compás que no puntúa (cuenta, redoble)
       const near = x.ev.some((e) => e.c === c && Math.abs(e.t - T) < EX_NEAR / r.exS) || x.nxT.some((t) => Math.abs(t - T) < EX_NEAR / r.exS);
-      if (!near) x.extra++; else return;
+      if (!near) x.extra++;
+      // por qué fallaron las notas ya marcadas con × cerca de este golpe (llegó tarde, o llegó otra pieza)
+      x.ev.forEach((e) => { if (e.st === 2 && Math.abs(e.t - T) * r.exS < EX_NEAR) exWhy(r, e); });
+      if (near) return;
     }
     examShow(r);
   }
@@ -4444,7 +4491,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function examRewind(r) {
     const x = r.ex; if (!x) return;
     x.ev.forEach((e) => { e.st = 0; if (e.el) { e.el.classList.remove("ok", "bad"); e.el.querySelectorAll(".h.miss").forEach((h) => h.classList.remove("miss")); } });
-    x.cols.forEach((c) => c.t.remove()); x.cols.clear();
+    x.cols.forEach((c) => { c.t.remove(); if (c.w) c.w.remove(); }); x.cols.clear(); x.hits = [];
     x.next = 0; r.exP = null;   // hasta el siguiente fotograma no se sabe dónde va la tira
   }
   function examSummary() {
