@@ -1086,7 +1086,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const STORE_KEY = "ensayo-en-bucle-v1";          // nombre técnico: no cambiar, ahí están las canciones guardadas
   const DRUMMER_KEY = "ensayo-en-bucle-drummer";   // ya no se usa: se borra lo que quedara guardado
   const RATES = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7];
-  const REPS = 10;            // vueltas de cada ensayo de compás
+  const REPS = 5;             // vueltas de cada ensayo de compás (eran 10; Gonzalo: se les hacía largo y perdían la concentración)
   const COUNT_BEATS = 3;      // clics de cuenta antes de cada vuelta
   const CLICK_BPM = 100;      // ritmo fijo de la cuenta (se ajusta a la velocidad elegida)
   const GAP_MS = 1000;        // pausa entre vueltas
@@ -3195,7 +3195,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     ] },
   ];
   const SC_LATEST = "jerk-it-out";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
-  const SCORE_KEY = "ensayo-partituras-v1", SC_REPS = 10, SC_LEAD = 5, SC_REST = -0.6;   // cuenta de 5 tiempos; en reposo, la 1.ª nota junto a la barra
+  const SCORE_KEY = "ensayo-partituras-v1", SC_REPS = 5, SC_LEAD = 5, SC_REST = -0.6;   // cuenta de 5 tiempos; en reposo, la 1.ª nota junto a la barra
   let scStore = {};
   try { scStore = JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) {}
   scStore.sel = scStore.sel || {}; scStore.bpm = scStore.bpm || {};
@@ -3752,10 +3752,19 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     const s = curScore(), body = $("svHistBody"); if (!s || !body) return;
     $("svHist").classList.toggle("open", scHistOpen); $("svHistFold").setAttribute("aria-expanded", String(scHistOpen));
     body.hidden = !scHistOpen; if (!scHistOpen) return;
-    const h = scHistOf(s); body.innerHTML = "";
+    const mine = scHistOf(s), none = drummerId ? scStore.hist["all:" + s.id] || {} : {};   // «all» = ensayos hechos sin elegir baterista
+    const h = {};
+    new Set([...Object.keys(mine), ...Object.keys(none)]).forEach((w) => {
+      const seen = new Set(); h[w] = [...(mine[w] || []), ...(none[w] || [])].filter((e) => !seen.has(e.t) && seen.add(e.t)).sort((a, b) => b.t - a.t);
+    });
+    body.innerHTML = "";
     body.append(scHistBlock("all", scTitle(s), h.all || [], false));
     if (scHistSongOpen) {
-      scFrags(s).filter((f) => (h[f.id] || []).length).forEach((f) => body.append(scHistBlock(f.id, f.name, h[f.id], true)));
+      const frs = scFrags(s);
+      frs.filter((f) => (h[f.id] || []).length).forEach((f) => body.append(scHistBlock(f.id, f.name, h[f.id], true)));
+      // ensayos de compases que ya no están en la lista de este aparato (borrados o aún sin sincronizar): no se esconden
+      Object.keys(h).filter((w) => w !== "all" && w !== "lines" && h[w].length && !frs.some((f) => f.id === w))
+        .forEach((w) => body.append(scHistBlock(w, "Compases guardados (ya no están en la lista)", h[w], true)));
       if ((h.lines || []).length) body.append(scHistBlock("lines", "Otras líneas (sin guardar como compases)", h.lines, true));
     }
   }
@@ -4481,7 +4490,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       if ((r.mode === "app" || scOpt.vdrums) && playing && tv >= est - 0.02 && audioCtx) { const at = audioCtx.currentTime + (tv - est) / r.rate; scDrum(r.out, ev.inst, at); if (ev.flam) scFlam(r.out, ev.inst, at); }
       r.nextEv++;
     }
-    if (B >= r.total) {
+    const vidEnded = r.mode === "vid" && (player.getPlayerState() === YT.PlayerState.ENDED || (player.getDuration && player.getDuration() > 0 && est >= player.getDuration() - 0.3));
+    if (B >= r.total || (vidEnded && B > 0)) {
       if (r.rep < r.reps) {   // otra vuelta: primero un descanso (música parada, 5-4-3-2-1) y luego vuelve al principio con cuenta de 3
         r.rep++; r.hi = 0; r.nextEv = 0; r.shown = 0; r.lead = 3; examRewind(r);
         r.restBack = Math.max(0, vidTime(r.s, r.startB) - 3 * r.beat);
