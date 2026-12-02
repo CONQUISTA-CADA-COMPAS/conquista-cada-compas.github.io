@@ -2711,6 +2711,227 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     return L;
   }
   const SCORES = [
+    { id: "everything-i-do", owner: "Darío", title: "Everything I Do", sub: "Bryan Adams · Jack Young · 105 compases (empieza justo antes de la batería y se salta el hueco del medio)", video: "iBtk5hhWiI0", div: 4, one: true, plain: true,
+      // Pasada a limpio de la captura del vídeo de Jack Young («Drum Tutorial»). us: X = golpe en el aro de la caja (estrofas), S = caja.
+      // Los compases 1–22 (cuenta y 20 compases sin batería) no están: se empieza en el 23, uno antes de la primera nota.
+      // Los compases 65–69 (sin batería) se saltan: el vídeo pasa solo del 65 al 70 (jump) y el 70–71 sirven de aviso.
+      lines: [
+        [
+          /* 23 */ { m: 23 },
+          /* 24 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 25 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 26 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 27 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B..B..B" },
+        ],
+        [
+          /* 28 */ { up: "c.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B", m: 28 },
+          /* 29 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B......B" },
+          /* 30 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B......B" },
+          /* 31 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B..B..B" },
+        ],
+        [
+          /* 32 */ { up: "c.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B", m: 32 },
+          /* 33 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B......B" },
+          /* 34 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 35 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B..B..B" },
+        ],
+        [
+          /* 36 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B", m: 36 },
+          /* 37 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 38 */ { up: "x.x.xxx.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 39 */ { up: "x.x.xxx.o", us: "....X.......S", tm: ".............HF", low: "B.....B.B" },
+        ],
+        [
+          /* 40 */ { up: "c.x.x.x.x.xxx.o", us: "....S.......S", low: "B.....B.B", m: 40 },
+          /* 41 */ { up: "x.x.x.x.x.x.x.o", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 42 */ { up: "x.x.x.x.x.x.x.o", us: "....S.......S", low: "B.....B.B..B" },
+          /* 43 */ { up: "c.x.x.xxx.x", us: "....S.......S", tm: ".............HF", low: "B.....B.B..B" },
+        ],
+        [
+          /* 44 */ { up: "c.x.x.x.x.x.x.o", us: "....S.......S", low: "B.....B.B", m: 44 },
+          /* 45 */ { up: "c.x.x.x.x.x.x.o", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 46 */ { up: "c.x.x.x.x.x.x.o", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 47 */ { up: "c.o.o.c", us: "....S", low: "B.....B" },
+        ],
+        [
+          /* 48 */ { m: 48 },
+          /* 49 */ { up: "c.x.x.x.x.x.x.xx", us: "....S.......S", low: "B.....B.B" },
+          /* 50 */ { up: "x.x.x.x.x.x.x.xx", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 51 */ { up: "x.x.x.x.x.x.x.xx", us: "....S.......S", low: "B.....B.B" },
+        ],
+        [
+          /* 52 */ { up: "x.x.x.x.o.o.c.o", us: "....S.......S", low: "B.....B.B..B...B", m: 52 },
+          /* 53 */ { up: "c.x.x.x.x.x.x.xx", us: "....S.......S", low: "B.....B.B" },
+          /* 54 */ { up: "x.x.x.x.x.x.x.xx", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 55 */ { up: "x.x.x.x.x.x.x.xc", us: "....S.......S", low: "B.....B.B......B" },
+        ],
+        [
+          /* 56 */ { up: "c.x.x.x.o......o", us: "....S.......S", tm: ".............HF", low: "B......BB..B", m: 56 },
+          /* 57 */ { up: "c.x.x.xxx.x.x.x", us: "....S.......S", low: "B.....B.B" },
+          /* 58 */ { up: "x.x.x.xxx.x.o.oo", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 59 */ { up: "c.x.x.xxx.x.x.x", us: "....S.......S", low: "B.....B.B" },
+        ],
+        [
+          /* 60 */ { up: "x.x.c...oo.....c", us: "....S...SS..S", tm: ".............HF", low: "B.....B....B...B", m: 60 },
+          /* 61 */ { up: "c.x.x.x.x.x.x.o", us: "....S.......S", low: "B.....B.B" },
+          /* 62 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 63 */ { up: "c.x.x.x.x.x", us: "....S......S..S", tm: "............FF", low: "B.....B.B" },
+        ],
+        [
+          /* 64 */ { up: "c", low: "B", m: 64 },
+          /* 70 */ { m: 70 },
+          /* 71 */ {},
+        ],
+        [
+          /* 72 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B", m: 72 },
+          /* 73 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 74 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 75 */ { up: "x.x.x.xox.x.x.xo", us: "....X.......X", low: "B.....B.B..B..B" },
+        ],
+        [
+          /* 76 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B", m: 76 },
+          /* 77 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B..B..B" },
+          /* 78 */ { up: "x.x.x.x.x.x.x.xo", us: "....X.......X", low: "B.....B.B" },
+          /* 79 */ { up: "x.x.x.xo", us: "....X...S..F..F", tm: "........F..H..M", low: "B.....B" },
+        ],
+        [
+          /* 80 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B", m: 80 },
+          /* 81 */ { up: "x.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 82 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B" },
+          /* 83 */ { up: "c.x.x.x.o..o.o", us: "....S...S..S.S", low: "B......B..B.B.B" },
+        ],
+        [
+          /* 84 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B", m: 84 },
+          /* 85 */ { up: "x.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 86 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B" },
+          /* 87 */ { up: "c.......c", us: "....S.......S", tm: ".H..F....F...HF", low: "B..B...BB..B...B" },
+        ],
+        [
+          /* 88 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B", m: 88 },
+          /* 89 */ { up: "x.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 90 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B" },
+          /* 91 */ { up: "c.x.x.x.c...c.c", us: "....S.......S.S", tm: ".........HM", low: "B.....B.B..B.B.B" },
+        ],
+        [
+          /* 92 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B", m: 92 },
+          /* 93 */ { up: "x.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 94 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B" },
+          /* 95 */ { up: "c.x.....c", us: "....S.......S", tm: ".....HFF.HM..HFF", low: "B.......B..B" },
+        ],
+        [
+          /* 96 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B", m: 96 },
+          /* 97 */ { up: "x.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 98 */ { up: "c.x.x.x.x.x.x.x", us: "....S.......S", low: "B.....B.B......B" },
+          /* 99 */ { up: "c.......c..o..o", us: "....S...S..S..S", tm: ".....HF", low: "B......B.B..B..B" },
+        ],
+        [
+          /* 100 */ { up: "c.x.x.x.x.x.c.x", us: "....S.......S", low: "B.....B.B......B", m: 100 },
+          /* 101 */ { up: "x.x.x.x.x.x.c.x", us: "....S.......S", low: "B.....B.B..B..B" },
+          /* 102 */ { up: "c.x.x.x.x.x.c.x", us: "....S.......S", low: "B.....B.B......B" },
+          /* 103 */ { up: "x.x.x.x.c", us: "....S.......S", tm: ".............HFF", low: "B.....B.B..B" },
+          /* 104 */ { up: "c", low: "B" },
+        ],
+      ],
+      // 65 golpes por minuto exactos (240/65 s por compás; compás 24 = 1.ª nota, ≈86,4 s). Después del hueco, segundos «sin el hueco».
+      jump: [237.758, 256.219],
+      bt: [82.681,  86.373,  90.065,  93.758,  97.45,  101.142,  104.835,  108.527,  112.219,  115.912,  119.604,  123.296,  126.988,  130.681,  134.373,  138.065,  141.758,  145.45,  149.142,  152.835,  156.527,  160.219,  163.912,  167.604,  171.296,  174.988,  178.681,  182.373,  186.065,  189.758,  193.45,  197.142,  200.835,  204.527,  208.219,  211.912,  215.604,  219.296,  222.988,  226.681,  230.373,  234.065,  237.758,  241.45,  245.142,  248.835,  252.527,  256.219,  259.912,  263.604,  267.296,  270.988,  274.681,  278.373,  282.065,  285.758,  289.45,  293.142,  296.835,  300.527,  304.219,  307.912,  311.604,  315.296,  318.988,  322.681,  326.373,  330.065,  333.758,  337.45,  341.142,  344.835,  348.527,  352.219,  355.912,  359.604,  363.296,  366.988] },
+    { id: "wonderwall", owner: "Gabi", title: "Wonderwall", sub: "Oasis · Jack Young · 62 compases", video: "zsAZNx9Xww4", div: 4, one: true, plain: true,
+      // Pasada a limpio de la captura del vídeo de Jack Young («How to Play»). Se empieza en el compás 3; 4 y 5 = cuenta (no cuentan para la nota).
+      // El compás 30 es de 2/4 (beats: 2): un trozo de redoble justo antes de volver al ritmo.
+      lines: [
+        [
+          /* 3 */ { m: 3 },
+          /* 4 */ { up: "x.......x", nx: true },
+          /* 5 */ { up: "x...x...x", us: "............S.SS", nx: true },
+        ],
+        [
+          /* 6 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B", m: 6 },
+          /* 7 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 8 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 9 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 10 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B", m: 10 },
+          /* 11 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 12 */ { up: "x.x.x.x.x.x", us: "....S..S.S..SSSS", low: "B.B.......B" },
+          /* 13 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 14 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B", m: 14 },
+          /* 15 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 16 */ { up: "x.x.x.x.x.x", us: "....S..S.S..SSSS", low: "B.B.......B" },
+          /* 17 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 18 */ { up: "c...c...c...c", us: "..SS..SS..SS..SS", low: "B...B...B...B", m: 18 },
+          /* 19 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 20 */ { up: "x.x.x.x.x.x", us: "....S..S.S..S", tm: ".............HF", low: "B.B.......B" },
+          /* 21 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 22 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B", m: 22 },
+          /* 23 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 24 */ { up: "x.x.x.x.x.x.x", us: "....S..S.S..S.SS", low: "B.B.......B" },
+          /* 25 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 26 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B", m: 26 },
+          /* 27 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 28 */ { up: "x.x.x..c", us: "....S", low: "B.B....B" },
+          /* 29 */ { us: "..........S.SS.S" },
+        ],
+        [
+          /* 30 */ { us: "..S.S..S", tm: ".....HF", beats: 2, m: 30 },
+          /* 31 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 32 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 33 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 34 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B", m: 34 },
+          /* 35 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 36 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 37 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 38 */ { up: "x.x.x.x.x.x", us: "....S..S.S..SSSS", low: "B.B.......B", m: 38 },
+          /* 39 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 40 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 41 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 42 */ { up: "x.x.x.x.x.x", us: "....S..S.S..SSSS", low: "B.B.......B", m: 42 },
+          /* 43 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 44 */ { up: "c...c...c...c", us: "..SS..SS..SS..SS", low: "B...B...B...B" },
+          /* 45 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 46 */ { up: "x.x.x.x.x.x", us: "....S..S.S..S", tm: ".............HFF", low: "B.B.......B", m: 46 },
+          /* 47 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 48 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 49 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 50 */ { up: "x.x.x.x.x.x.x", us: "....S..S.S..S.SS", low: "B.B.......B", m: 50 },
+          /* 51 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 52 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 53 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 54 */ { up: "x.x.x.x.x.x", us: "....S..S.S.SSSSS", low: "B.B.......B", m: 54 },
+          /* 55 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 56 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 57 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+        ],
+        [
+          /* 58 */ { up: "x.x.x.x.x.x.x", us: "....S..S.S..S.SS", low: "B.B.......B", m: 58 },
+          /* 59 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 60 */ { up: "x.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 61 */ { up: "c.x.x.x.x.x.x.x", us: "....S..S.S..S", low: "B.B.......B" },
+          /* 62 */ { up: "x.x.x..c", us: "....S", low: "B.B....B" },
+        ],
+      ],
+      // 90 golpes por minuto exactos (8/3 s por compás; el 30 dura la mitad)
+      bt: [8.42,  11.087,  13.753,  16.42,  19.087,  21.753,  24.42,  27.087,  29.753,  32.42,  35.087,  37.753,  40.42,  43.087,  45.753,  48.42,  51.087,  53.753,  56.42,  59.087,  61.753,  64.42,  67.087,  69.753,  72.42,  75.087,  77.753,  80.42,  81.753,  84.42,  87.087,  89.753,  92.42,  95.087,  97.753,  100.42,  103.087,  105.753,  108.42,  111.087,  113.753,  116.42,  119.087,  121.753,  124.42,  127.087,  129.753,  132.42,  135.087,  137.753,  140.42,  143.087,  145.753,  148.42,  151.087,  153.753,  156.42,  159.087,  161.753,  164.42,  167.087] },
     { id: "jerk-it-out", title: "Jerk It Out", sub: "The Caesars · Jack Young, grado 3 · 66 compases", video: "WYQYvnrMvDg", div: 4, one: true, plain: true, lines: (() => {
       // Pasada a limpio de la captura del vídeo de Jack Young («How to Play», JYDT grado 3). Mismo formato que las de The Killers.
       const b = [
@@ -3198,7 +3419,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       [{ hh: "xxxxxoxo", low: "BBS.B.S." }, { hh: "xxxxxoxx", low: "BBSBB.S." }],
     ] },
   ];
-  const SC_LATEST = "jerk-it-out";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
+  const SC_LATEST = "everything-i-do";   // ← la última que ha pasado Gonzalo: siempre la primera de la lista (cambiar al añadir otra)
   const SCORE_KEY = "ensayo-partituras-v1", SC_REPS = 5, SC_LEAD = 5, SC_REST = -0.6;   // cuenta de 5 tiempos; en reposo, la 1.ª nota junto a la barra
   let scStore = {};
   try { scStore = JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) {}
@@ -3246,6 +3467,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   const geo = (div, beats = 4) => { const SU = div === 3 ? 32 : div === 4 ? 22 : 30, BW = SU * div; return { div, beats, SU, BW, BAR: beats * BW, PAD: SU / 2 }; };
   const geoS = (s) => Object.assign(geo(scDiv(s), (s && s.beats) || 4), { one: !!(s && s.one), dbl: !!(s && s.dbl) });
   const scDiv = (s) => (s && s.div) || 2;
+  // Compases con otro número de tiempos (bar.beats, como un 2/4 suelto en una canción en 4/4): ancho y duración de una lista de compases
+  const barsB = (bars, g) => bars.reduce((t, b) => t + (b.beats || g.beats), 0);
+  const barsW = (bars, g) => barsB(bars, g) * g.BW;
   const svStaff = (x0, x1) => { let s = ""; for (let i = 0; i < 5; i++) s += `<line class="st" x1="${x0}" x2="${x1}" y1="${Y0 + i * SP}" y2="${Y0 + i * SP}" stroke-width="1.2"/>`; return s; };
   const svBar = (x, w = 1.4) => `<rect x="${x - w / 2}" y="${Y0}" width="${w}" height="${SP * 4}" fill="currentColor"/>`;
   const svDots = (x) => `<circle cx="${x}" cy="${Y0 + SP * 1.5}" r="2.2" fill="currentColor"/><circle cx="${x}" cy="${Y0 + SP * 2.5}" r="2.2" fill="currentColor"/>`;
@@ -3271,10 +3495,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     let svg = "", notes = [], k = 0;
     const kk = { k: 1000 };   // contador de notas para las semicorcheas
     const div = g.div, xs = (bx, q) => bx + g.PAD + q * g.SU;
+    let cb = 0;   // tiempos de los compases anteriores (no todos tienen por qué tener los mismos)
     barList.forEach((bar, bi) => {
-      const n0 = notes.length;
-      const bx = x0 + bi * g.BAR, up = bar.up || bar.hh || "", us = bar.us || "", low = bar.low || "";
-      const at = (str, q) => str[q] || ".", tq = (q) => t0 + bi * g.beats + q / div;
+      const n0 = notes.length, nb = bar.beats || g.beats, BAR = nb * g.BW, cb0 = cb; cb += nb;
+      const bx = x0 + cb0 * g.BW, up = bar.up || bar.hh || "", us = bar.us || "", low = bar.low || "";
+      const at = (str, q) => str[q] || ".", tq = (q) => t0 + cb0 + q / div;
       // Una nota con la plica hacia arriba (plato y/o caja/tom); flag = corchea suelta con banderita
       const upNote = (bx, q, flag) => {
         const cx = xs(bx, q), nid = `${id}n${k++}`, cym = at(up, q), sn = at(us, q), fl = at(bar.fl || "", q) === "f";
@@ -3290,13 +3515,14 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       };
       if (bar.n) svg += `<text class="exn" x="${bx + 4}" y="${TOP - 13}">${bar.n}.</text>`;
       if (bar.m) svg += `<text class="bnum" x="${bx + 3}" y="${TOP - 14}">${bar.m}</text>`;
-      if (!/[^.]/.test(up + us + low + (bar.tm || ""))) svg += `<rect x="${bx + g.BAR / 2 - 7}" y="${Y0 + SP}" width="14" height="5" fill="currentColor"/>`;   // compás de silencio
-      for (let beat = 0; beat < g.beats; beat++) {
+      if (!/[^.]/.test(up + us + low + (bar.tm || ""))) svg += `<rect x="${bx + BAR / 2 - 7}" y="${Y0 + SP}" width="14" height="5" fill="currentColor"/>`;   // compás de silencio
+      if (bar.beats) svg += `<text class="bnum" x="${bx + (bar.m ? 26 : 3)}" y="${TOP - 14}">(${nb}/4)</text>`;   // compás suelto de otro tamaño
+      for (let beat = 0; beat < nb; beat++) {
         // Tresillos de negra (3 notas en 2 tiempos): cada nota con su plica, sin barra, y el «3» con su corchete
         if (bar.qt != null && beat >= bar.qt) {
-          if (beat === bar.qt) for (let b2 = beat; b2 < g.beats; b2 += 2) {
+          if (beat === bar.qt) for (let b2 = beat; b2 < nb; b2 += 2) {
             const xsq = [];
-            for (let q = b2 * div; q < Math.min(g.beats, b2 + 2) * div; q++) if (at(up, q) !== "." || at(us, q) !== ".") xsq.push(upNote(bx, q, false));
+            for (let q = b2 * div; q < Math.min(nb, b2 + 2) * div; q++) if (at(up, q) !== "." || at(us, q) !== ".") xsq.push(upNote(bx, q, false));
             if (xsq.length) svg += svTup(xsq[0] - 4, xsq[xsq.length - 1] + 4, TOP - 10);
           }
           continue;
@@ -3577,7 +3803,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         return;
       }
       const line = line0;
-      const ts = i === 0 && !s.plain, CL = ts ? 92 : 62, W = CL + line.length * G.BAR + 14;
+      const ts = i === 0 && !s.plain, CL = ts ? 92 : 62, W = CL + barsW(line, G) + 14;
       let g = svStaff(4, W - 4);
       g += `<rect x="10" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/><rect x="17" y="${Y0 + SP}" width="4" height="${SP * 2}" fill="currentColor"/>`;
       if (ts) { const [tn, td] = s.ts || [4, 4]; g += `<text class="ts" x="44" y="${Y0 + SP * 1.95}" text-anchor="middle">${tn}</text><text class="ts" x="44" y="${Y0 + SP * 3.95}" text-anchor="middle">${td}</text>`; }
@@ -3804,12 +4030,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     // brep: cada compás entre signos de repetición (‖: :‖) se toca brep veces seguidas en la tira
     const NB = scBrep(s), LB = (li) => (NB > 1 ? s.lines[li].flatMap((b) => [b, ...Array(NB - 1).fill(Object.assign({}, b, { n: undefined }))]) : s.lines[li]);
     let svg = "", lbl = "", x = 0, t = 0, cycle = 0, events = [];
-    lines.forEach((li) => (cycle += LB(li).length * G.beats));
+    lines.forEach((li) => (cycle += barsB(LB(li), G)));
     for (let r = 0; r < SC_REPS; r++) lines.forEach((li, j) => {
-      const bars = LB(li), b = svBars(bars, x, t, `r${r}l${li}`, G), w = bars.length * G.BAR;
+      const bars = LB(li), b = svBars(bars, x, t, `r${r}l${li}`, G), w = barsW(bars, G);
       lbl += `<text class="lbl" x="${x + 6}" y="12">${j === 0 ? `Rep. ${r + 1} · ` : ""}Línea ${li + 1}</text>`;
       svg += svStaff(x, x + w) + svBar(x, j === 0 && r > 0 ? 3.6 : j === 0 ? 1.4 : 2.6) + b.svg;
-      events.push(...b.notes); x += w; t += bars.length * G.beats;
+      events.push(...b.notes); x += w; t += barsB(bars, G);
     });
     svg += svBar(x - 6) + svBar(x, 3.6);
     $("svTrack").innerHTML = `<svg class="${musClass()}" width="${x + 40}" height="${SVH + 18}" viewBox="0 0 ${x + 40} ${SVH + 18}">${lbl}<g transform="translate(0 16)">${svg}</g></svg>`;
@@ -3819,18 +4045,18 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // Con la canción: las líneas elegidas una sola vez y seguidas (de la primera a la última), como suenan en el vídeo
   function buildVidStrip(s) {
     const sel = [...scSel(s)].sort((a, b) => a - b), G = geoS(s), lo = sel[0], hi = sel[sel.length - 1];
-    let svg = "", lbl = "", x = 0, t = 0, events = [], bar0 = 0;
-    for (let li = 0; li < lo; li++) bar0 += s.lines[li].length;
+    let svg = "", lbl = "", x = 0, t = 0, events = [], bar0 = 0, beat0 = 0;
+    for (let li = 0; li < lo; li++) { bar0 += s.lines[li].length; beat0 += barsB(s.lines[li], G); }
     for (let li = lo; li <= hi; li++) {
-      const b = svBars(s.lines[li], x, t, `v${li}`, G), w = s.lines[li].length * G.BAR;
+      const b = svBars(s.lines[li], x, t, `v${li}`, G), w = barsW(s.lines[li], G);
       lbl += `<text class="lbl" x="${x + 6}" y="12">${s.lines.short ? s.lines.short[li] : `Línea ${li + 1}`}</text>`;
       svg += svStaff(x, x + w) + svBar(x, li === lo ? 1.4 : 2.6) + b.svg;
-      events.push(...b.notes); x += w; t += s.lines[li].length * G.beats;
+      events.push(...b.notes); x += w; t += barsB(s.lines[li], G);
     }
     svg += svBar(x - 6) + svBar(x, 3.6);
     $("svTrack").innerHTML = `<svg class="${musClass()}" width="${x + 40}" height="${SVH + 18}" viewBox="0 0 ${x + 40} ${SVH + 18}">${lbl}<g transform="translate(0 16)">${svg}</g></svg>`;
     events.sort((a, b) => a.t - b.t);
-    return { events, els: events.map((e) => document.getElementById(e.id)), total: t, cycle: t, bar0, whole: sel.length === s.lines.length };
+    return { events, els: events.map((e) => document.getElementById(e.id)), total: t, cycle: t, bar0, beat0, whole: sel.length === s.lines.length };
   }
   function placeStrip(T) {
     const box = $("svStrip"), w = box.clientWidth, h = box.clientHeight;
@@ -4379,15 +4605,30 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   // ---------- Partitura con la canción sonando de fondo ----------
   // La posición de la tira sale del segundo por el que va el vídeo: cada compás empieza justo cuando empieza en la canción
   // (s.bt = segundo de inicio de cada compás, medido con la barra roja al capturar). Funciona igual a 0,8× o 0,7×.
+  // Tiempo (negra) en que empieza cada compás y número de cada compás (casi siempre 4 tiempos; algún 2/4 suelto con bar.beats)
+  function vidBars(s) {
+    if (!s._bb) {
+      const G = geoS(s), bars = s.lines.flat(); s._bb = [0]; s._bn = [];
+      bars.forEach((b, i) => { s._bb.push(s._bb[i] + (b.beats || G.beats)); s._bn.push(b.m != null ? b.m : i ? s._bn[i - 1] + 1 : 1); });
+    }
+    return s._bb;
+  }
   const vidBeat = (s, t) => {   // tiempos (negras) desde el principio de la canción en el segundo t
-    const bt = s.bt; let i = 0;
+    const bt = s.bt, bb = vidBars(s); let i = 0;
     while (i < bt.length - 2 && bt[i + 1] <= t) i++;
-    return i * 4 + 4 * (t - bt[i]) / (bt[i + 1] - bt[i]);
+    return bb[i] + (bb[i + 1] - bb[i]) * (t - bt[i]) / (bt[i + 1] - bt[i]);
   };
   const vidTime = (s, B) => {   // segundo del vídeo en que cae el tiempo B
-    const bt = s.bt, i = Math.max(0, Math.min(bt.length - 2, Math.floor(B / 4)));
-    return bt[i] + (B / 4 - i) * (bt[i + 1] - bt[i]);
+    const bt = s.bt, bb = vidBars(s); let i = 0;
+    while (i < bt.length - 2 && bb[i + 1] <= B) i++;
+    return bt[i] + (B - bb[i]) / (bb[i + 1] - bb[i]) * (bt[i + 1] - bt[i]);
   };
+  const vidBarNum = (s, B) => { const bb = vidBars(s); let i = 0; while (i < s._bn.length - 1 && bb[i + 1] <= B + 1e-6) i++; return s._bn[i]; };
+  // Huecos sin batería que se saltan (s.jump = [segundo en que empieza el hueco, segundo en que se vuelve]): los segundos
+  // de bt son los de la canción «sin el hueco»; para el vídeo hay que sumar lo que se salta
+  const vidSkip = (s) => (s.jump ? s.jump[1] - s.jump[0] : 0);
+  const toVideo = (s, v) => (s.jump && v >= s.jump[0] ? v + vidSkip(s) : v);
+  const fromVideo = (s, c) => (s.jump && c >= s.jump[1] - 0.05 ? c - vidSkip(s) : c);
   const vidSrc = (s) => scStore.src[s.id] || (scStore.blocked[s.video] ? "app" : "vid");
   function setSrcUI(s) {
     const v = vidSrc(s); $("scSrc").value = v;
@@ -4410,13 +4651,13 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   function startVid(st) {
     const s = curScore(), ctx = audio(); keepAwake();
     $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
-    const rate = scStore.rate[s.id] || 1, startB = st.bar0 * 4;
+    const rate = scStore.rate[s.id] || 1, startB = st.beat0 != null ? st.beat0 : st.bar0 * 4;
     const secStart = vidTime(s, startB), beat = vidTime(s, startB + 1) - secStart;
     const lead = Math.min(5, Math.floor((secStart - 0.05) / beat));   // cuenta de hasta 5 con la propia música
     const out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
     const mode = vidSrc(s);
     scoreRun = Object.assign(st, { vid: true, mode, s, rate, reps: st.whole ? 1 : SC_REPS, rep: 1, startB, beat, lead, out, dry: out, hi: 0, nextEv: 0, shown: 0, started: false, lastCt: 0, lastNow: 0, openHH: null });
-    const seekAt = Math.max(0, secStart - Math.max(lead, 0) * beat);
+    const seekAt = Math.max(0, secStart - Math.max(lead, 0) * beat);   // en segundos «sin el hueco» (toVideo para el vídeo)
     // Sin vídeo: la partitura va con su propio reloj (el del sonido), con los mismos segundos de cada compás que la canción
     if (mode !== "vid") {
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
@@ -4438,10 +4679,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     }
     const go = () => {
       const r = scoreRun; if (!r || !r.vid) return;
-      player.seekTo(seekAt, true); try { player.setPlaybackRate(rate); } catch (e) {}
-      player.playVideo(); r.lastCt = seekAt; r.lastNow = performance.now(); r.started = true;
+      player.seekTo(toVideo(s, seekAt), true); try { player.setPlaybackRate(rate); } catch (e) {}
+      player.playVideo(); r.lastCt = toVideo(s, seekAt); r.lastNow = performance.now(); r.started = true;
     };
-    if (videoId !== s.video || !playerReady) { vidKeep = true; openVideo(s.video, seekAt); vidKeep = false; }
+    if (videoId !== s.video || !playerReady) { vidKeep = true; openVideo(s.video, toVideo(s, seekAt)); vidKeep = false; }
     scoreRun.wait = setInterval(() => {
       if (!scoreRun || !scoreRun.vid) return;
       if (playerReady && videoId === s.video && player.getDuration && player.getDuration() > 0) { clearInterval(scoreRun.wait); go(); }
@@ -4460,7 +4701,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       if (left <= 0) {   // se acabó el descanso: vuelve al principio del trozo y suena con la entrada de 3 tiempos
         $("countin").hidden = true; r.resting = false;
         const back = r.restBack, t = performance.now();
-        if (r.mode === "vid") { player.seekTo(back, true); player.playVideo(); r.lastCt = back; r.lastNow = t; r.offs = null; r.guard = { to: back, until: t + 1200 }; }
+        if (r.mode === "vid") { const bv = toVideo(r.s, back); player.seekTo(bv, true); player.playVideo(); r.lastCt = bv; r.lastNow = t; r.offs = null; r.guard = { to: bv, until: t + 1200 }; }
         else { r.c0 = back; r.a0 = audioCtx.currentTime; }
         return;
       }
@@ -4492,6 +4733,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         r.cOff = Math.max(...r.offs.map((q) => q[1]));
       }
       est = playing && r.offs ? (now / 1000) * r.rate + r.cOff : r.lastCt;
+      // hueco sin batería: al llegar, el vídeo salta al final del hueco (la tira sigue sin enterarse)
+      if (r.s.jump && playing && est >= r.s.jump[0] - 0.02 && est < r.s.jump[1] - 1) {
+        const to = r.s.jump[1] + (est - r.s.jump[0]);
+        player.seekTo(to, true); r.lastCt = to; r.lastNow = now; r.offs = null; r.guard = { to, until: now + 1200 }; est = to;
+      }
+      est = fromVideo(r.s, est);
       B = vidBeat(r.s, est) - r.startB;
     } else {
       if (r.live) {   // siguiendo la pestaña de YouTube: el compás lo da la barra roja del vídeo
@@ -4501,6 +4748,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       } else {
         // reloj propio: el del sonido (se para solo al pausar); lo que se ve se retrasa lo que tarda en oírse
         playing = true; est = r.c0 + (audioCtx.currentTime - r.a0) * r.rate;
+        if (r.mode === "yt") est = fromVideo(r.s, est);   // YouTube en otra ventana, enganchado a mano: ahí el hueco suena entero
         const lat = (audioCtx.outputLatency || 0) + (audioCtx.baseLatency || 0);
         B = vidBeat(r.s, est - lat * r.rate) - r.startB;
       }
@@ -4515,7 +4763,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     } else {
       if (r.shown) { r.shown = 0; c.hidden = true; }
       $("svRep").hidden = false;
-      $("svRep").textContent = r.reps > 1 ? `Repetición ${r.rep} de ${r.reps}` : `Compás ${Math.floor((r.startB + B) / 4) + 1}`;
+      $("svRep").textContent = r.reps > 1 ? `Repetición ${r.rep} de ${r.reps}` : `Compás ${vidBarNum(r.s, r.startB + B)}`;
     }
     while (r.hi < r.events.length && r.events[r.hi].t <= B) {
       const el = r.els[r.hi];
@@ -4528,7 +4776,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       if ((r.mode === "app" || scOpt.vdrums) && playing && tv >= est - 0.02 && audioCtx) { const at = audioCtx.currentTime + (tv - est) / r.rate; scDrum(r.out, ev.inst, at); if (ev.flam) scFlam(r.out, ev.inst, at); }
       r.nextEv++;
     }
-    const vidEnded = r.mode === "vid" && (player.getPlayerState() === YT.PlayerState.ENDED || (player.getDuration && player.getDuration() > 0 && est >= player.getDuration() - 0.3));
+    const vidEnded = r.mode === "vid" && (player.getPlayerState() === YT.PlayerState.ENDED || (player.getDuration && player.getDuration() > 0 && toVideo(r.s, est) >= player.getDuration() - 0.3));
     if (B >= r.total || (vidEnded && B > 0)) {
       if (r.rep < r.reps) {   // otra vuelta: primero un descanso (música parada, 5-4-3-2-1) y luego vuelve al principio con cuenta de 3
         r.rep++; r.hi = 0; r.nextEv = 0; r.shown = 0; r.lead = 3; examRewind(r);
